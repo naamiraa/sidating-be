@@ -28,4 +28,13 @@ public class HelloWorldControllerTest {
                 .andExpect(MockMvcResultMatchers.model().attribute("title", "Spring Boot MVC Introduction"))
                 .andExpect(MockMvcResultMatchers.model().attribute("message", "Hello World from Spring Boot MVC!"));
     }
+
+    @Test
+    public void testHelloWithPathParam() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.get("/Namira"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.view().name("hello"))
+                .andExpect(MockMvcResultMatchers.model().attribute("title", "Spring Boot MVC with Path Variable"))
+                .andExpect(MockMvcResultMatchers.model().attribute("message", "Hello Namira! Welcome to Spring Boot MVC!"));
+    }
 }
