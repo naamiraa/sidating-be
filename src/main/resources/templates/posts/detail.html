@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detail Post</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f9;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            background: #fff;
+            padding: 20px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.08);
+            max-width: 650px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #007bff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin-right: 12px;
+            text-transform: uppercase;
+        }
+
+        .username {
+            font-weight: bold;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .date {
+            font-size: 13px;
+            color: #777;
+        }
+
+        img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .caption {
+            margin-bottom: 20px;
+            font-size: 15px;
+            color: #444;
+        }
+
+        .btn {
+            padding: 7px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin: 3px;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        .btn-primary { background: #007bff; color: white; }
+        .btn-warning { background: #ffc107; color: black; }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-group {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Detail Post</h1>
+
+    <div class="post-header">
+        <div class="avatar" th:text="${post.userProfile.name.substring(0,1)}"></div>
+        <div>
+            <div class="username" th:text="${post.userProfile.name}"></div>
+            <div class="date" th:text="${#temporals.format(post.createdAt, 'dd-MM-yyyy HH:mm')}"></div>
+        </div>
+    </div>
+
+    <img th:src="${post.imageUrl}" alt="Post Image">
+    <p class="caption" th:text="${post.caption}"></p>
+
+    <div class="btn-group">
+        <a class="btn btn-primary" th:href="@{/posts}">Back</a>
+        <a class="btn btn-warning" th:href="@{'/posts/update/' + ${post.id}}">Edit</a>
+        <form th:action="@{'/posts/delete/' + ${post.id}}" method="post" style="display:inline;">
+            <input type="hidden" name="_method" value="delete">
+            <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>
