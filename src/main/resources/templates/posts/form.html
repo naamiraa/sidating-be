@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${isEdit} ? 'Edit Post' : 'Create New Post'"></title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f9;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            background: #fff;
+            padding: 25px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.08);
+            max-width: 650px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        form div {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #444;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 4px rgba(0,123,255,.3);
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        button, a {
+            padding: 9px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            margin: 4px 6px 0 0;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #565e64;
+        }
+
+        .btn-group {
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1 th:text="${isEdit} ? 'Edit Post' : 'Create New Post'"></h1>
+
+    <form th:action="${isEdit} ? @{'/posts/update/' + ${post.id}} : @{/posts/create}" 
+          th:object="${post}" method="post">
+
+        <input type="hidden" name="_method" value="put" th:if="${isEdit}"/>
+
+        <div>
+            <label>User</label>
+            <select th:field="*{userProfileId}" required>
+                <option th:each="user : ${users}"
+                        th:value="${user.id}"
+                        th:text="${user.name}"></option>
+            </select>
+        </div>
+
+        <div>
+            <label>Image URL</label>
+            <input type="text" th:field="*{imageUrl}" required>
+        </div>
+
+        <div>
+            <label>Caption</label>
+            <textarea th:field="*{caption}" required></textarea>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn-primary" th:text="${isEdit} ? 'Update' : 'Create'"></button>
+            <a class="btn-secondary" th:href="@{/posts}">Cancel</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>
