@@ -41,11 +41,15 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
-	finalizedBy tasks.jacocoTestReport
+	finalizedBy jacocoTestReport
+}
+
+jacoco {
+	toolVersion = "0.8.13"
 }
 
 jacocoTestReport {
-	dependsOn tasks.test
+	dependsOn test
 	reports {
 		xml.required = true
 		csv.required = false
