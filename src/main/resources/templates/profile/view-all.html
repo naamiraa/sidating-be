@@ -5,6 +5,12 @@
     <title>Daftar Profile</title>
     <style>
         body { font-family: Arial, sans-serif; background: #f9f9f9; margin: 20px; }
+        nav {
+            background: #007bff; padding: 10px 20px; display: flex;
+            justify-content: space-between; align-items: center; color: white;
+        }
+        nav a { color: white; text-decoration: none; margin: 0 10px; }
+        nav a:hover { text-decoration: underline; }
         .container { background: #fff; padding: 20px; border-radius: 8px;
             box-shadow: 0 2px 5px rgba(0,0,0,.1); }
         h1 { text-align: center; }
@@ -25,41 +31,51 @@
     </style>
 </head>
 <body>
-<div class="container">
-    <h1>Daftar Profile</h1>
 
-    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+    <!-- Navbar -->
+    <nav>
+        <div><b>Sidating-App</b></div>
+        <div>
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/profile}">Profile</a>
+            <a th:href="@{/posts}">Posts</a>
+        </div>
+    </nav>
+    <div class="container">
+        <h1>Daftar Profile</h1>
 
-    <a class="btn-primary" th:href="@{/profile/create}">Tambah Profile</a>
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
-    <table>
-        <thead>
-        <tr>
-            <th>Nama</th>
-            <th>Nickname</th>
-            <th>Email</th>
-            <th>Lokasi</th>
-            <th>Aksi</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="profile : ${userProfiles}">
-            <td th:text="${profile.name}"></td>
-            <td th:text="${profile.nickname}"></td>
-            <td th:text="${profile.email}"></td>
-            <td th:text="${profile.location}"></td>
-            <td>
-                <a class="btn-primary" th:href="@{'/profile/' + ${profile.id}}">Detail</a>
-                <a class="btn-warning" th:href="@{'/profile/update/' + ${profile.id}}">Edit</a>
-                <form th:action="@{'/profile/delete/' + ${profile.id}}" method="post" style="display:inline;">
-                    <input type="hidden" name="_method" value="delete"/>
-                    <button type="submit" class="btn-danger">Hapus</button>
-                </form>
-            </td>
-        </tr>
-        </tbody>
-    </table>
-</div>
+        <a class="btn-primary" th:href="@{/profile/create}">Tambah Profile</a>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Nama</th>
+                <th>Nickname</th>
+                <th>Email</th>
+                <th>Lokasi</th>
+                <th>Aksi</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="profile : ${userProfiles}">
+                <td th:text="${profile.name}"></td>
+                <td th:text="${profile.nickname}"></td>
+                <td th:text="${profile.email}"></td>
+                <td th:text="${profile.location}"></td>
+                <td>
+                    <a class="btn-primary" th:href="@{'/profile/' + ${profile.id}}">Detail</a>
+                    <a class="btn-warning" th:href="@{'/profile/update/' + ${profile.id}}">Edit</a>
+                    <form th:action="@{'/profile/delete/' + ${profile.id}}" method="post" style="display:inline;">
+                        <input type="hidden" name="_method" value="delete"/>
+                        <button type="submit" class="btn-danger">Hapus</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
 </body>
 </html>

@@ -133,7 +133,7 @@
             <label for="userId">Filter by User:</label>
             <select name="userId" id="userId">
                 <option value="">-- All Users --</option>
-                <option th:each="user : ${users}"
+                <option th:each="user : ${userProfiles}"
                         th:value="${user.id}"
                         th:text="${user.name}"></option>
             </select>
