@@ -163,4 +163,70 @@ class UserProfileControllerTest {
                 .andExpect(redirectedUrl("/profile"));
     }
 
+    @Test
+    void testMatchForm() throws Exception {
+        mockMvc.perform(get("/profile/match"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("profile/match"))
+                .andExpect(model().attributeExists("userProfiles"));
+    }
+
+    @Test
+    void testCalculateMatchSuccess() throws Exception {
+        UUID user1Id = existingId;
+        UUID user2Id = UUID.randomUUID();
+        UserProfile user2 = UserProfile.builder()
+                .id(user2Id)
+                .name("Partner")
+                .gender("FEMALE")
+                .birthdate(LocalDate.of(2000, 2, 2))
+                .build();
+
+        when(userProfileService.getUserProfile(user2Id)).thenReturn(user2);
+        when(userProfileService.calculateMatchScore(any(UserProfile.class), any(UserProfile.class))).thenReturn(80);
+        when(userProfileService.getMatchResult(80)).thenReturn(List.of("Cocok", "http://example.com/img.jpg"));
+
+        mockMvc.perform(post("/profile/match")
+                        .param("user1Id", user1Id.toString())
+                        .param("user2Id", user2Id.toString()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("profile/match"))
+                .andExpect(model().attributeExists("user1"))
+                .andExpect(model().attributeExists("user2"))
+                .andExpect(model().attribute("score", 80))
+                .andExpect(model().attribute("message", "Cocok"))
+                .andExpect(model().attribute("imageUrl", "http://example.com/img.jpg"));
+    }
+
+    @Test
+    void testCalculateMatchMissingUser() throws Exception {
+        UUID randomId1 = UUID.randomUUID();
+        UUID randomId2 = UUID.randomUUID();
+
+        when(userProfileService.getUserProfile(randomId1)).thenReturn(null);
+        when(userProfileService.getUserProfile(randomId2)).thenReturn(null);
+
+        mockMvc.perform(post("/profile/match")
+                        .param("user1Id", randomId1.toString())
+                        .param("user2Id", randomId2.toString()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("error/404"))
+                .andExpect(model().attributeExists("title"))
+                .andExpect(model().attributeExists("message"));
+    }
+
+    @Test
+    void testCalculateMatchUserNotFound() throws Exception {
+        UUID notFoundId = UUID.randomUUID();
+        when(userProfileService.getUserProfile(notFoundId)).thenReturn(null);
+
+        mockMvc.perform(post("/profile/match")
+                        .param("user1Id", notFoundId.toString())
+                        .param("user2Id", existingId.toString()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("error/404"))
+                .andExpect(model().attributeExists("title"))
+                .andExpect(model().attributeExists("message"));
+    }
+
 }

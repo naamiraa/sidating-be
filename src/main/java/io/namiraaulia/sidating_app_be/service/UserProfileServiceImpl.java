@@ -4,6 +4,7 @@ package io.namiraaulia.sidating_app_be.service;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 
 
@@ -73,4 +74,46 @@ public class UserProfileServiceImpl implements UserProfileService {
         }
         return null;
     }
+
+    @Override
+    public int calculateMatchScore(UserProfile user1, UserProfile user2) {
+        Random random = new Random();
+        int score;
+
+        if (user1.getGender().equalsIgnoreCase(user2.getGender())) {
+            score = random.nextInt(51); // 0–50
+        } else {
+            score = 50 + random.nextInt(51); // 50–100
+        }
+
+        return score;
+    }
+
+    @Override
+    public List<String> getMatchResult(int score) {
+        List<String> result = new ArrayList<>();
+        String message;
+        String imageUrl;
+
+        if (score <= 50) {
+            message = "Sebatas Teman";
+            imageUrl = "https://image.idntimes.com/post/20250707/1000267415_0946f347-af1f-4e17-99fd-ac4c6d8f0b33.jpg";
+        } else if (score <= 70) {
+            message = "Teman Sejati";
+            imageUrl = "https://pbs.twimg.com/media/FddMGmGVIAA1TZK.jpg";
+        } else if (score <= 90) {
+            message = "Cocok";
+            imageUrl = "https://i.pinimg.com/736x/ce/a8/9f/cea89fdbabc6429cc0cf192245ad75a5.jpg";
+        } else {
+            message = "Cinta Abadi";
+            imageUrl = "https://png.pngtree.com/background/20220714/original/pngtree-romantic-love-design-with-pink-picture-image_1606181.jpg";
+        }
+
+        result.add(message);
+        result.add(imageUrl);
+
+        return result;
+    }
+
+
 }

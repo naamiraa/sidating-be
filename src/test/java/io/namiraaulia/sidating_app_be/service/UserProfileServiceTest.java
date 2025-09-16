@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -76,4 +77,42 @@ class UserProfileServiceTest {
         assertNull(service.deleteProfile(UUID.randomUUID()));
         assertNull(service.deleteProfile(null));
     }
+
+    @Test
+    void testCalculateMatchScoreSameGender() {
+        service.createUserProfile(user1);
+        UserProfile anotherMale = UserProfile.builder()
+                .id(UUID.randomUUID())
+                .name("Male2")
+                .gender("MALE")
+                .birthdate(LocalDate.of(1999, 5, 5))
+                .build();
+        int score = service.calculateMatchScore(user1, anotherMale);
+        assertTrue(score >= 0 && score <= 50);
+    }
+
+    @Test
+    void testCalculateMatchScoreDifferentGender() {
+        service.createUserProfile(user1);
+        service.createUserProfile(user2);
+        int score = service.calculateMatchScore(user1, user2);
+        assertTrue(score >= 50 && score <= 100);
+    }
+
+    @Test
+    void testGetMatchResultRanges() {
+        List<String> resultLow = service.getMatchResult(30);
+        assertEquals("Sebatas Teman", resultLow.get(0));
+        assertTrue(resultLow.get(1).contains("idntimes"));
+
+        List<String> resultMid = service.getMatchResult(65);
+        assertEquals("Teman Sejati", resultMid.get(0));
+
+        List<String> resultHigh = service.getMatchResult(85);
+        assertEquals("Cocok", resultHigh.get(0));
+
+        List<String> resultTop = service.getMatchResult(95);
+        assertEquals("Cinta Abadi", resultTop.get(0));
+    }
+
 }

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import io.namiraaulia.sidating_app_be.model.UserProfile;
@@ -115,5 +116,44 @@ public class UserProfileController {
 
         return "redirect:/profile";
     }
-   
+
+    @GetMapping("/match")
+    public String matchForm(Model model) {
+        model.addAttribute("userProfiles", userProfileService.getAllUserProfile());
+        return "profile/match";
+    }
+
+    @PostMapping("/match")
+    public String calculateMatch(
+            @RequestParam UUID user1Id,
+            @RequestParam UUID user2Id,
+            Model model
+    ) {
+        if (user1Id == null || user2Id == null) {
+            model.addAttribute("title", "Match Error");
+            model.addAttribute("message", "Both users must be selected to make a match!");
+            return "error/404"; 
+        }
+
+        UserProfile user1 = userProfileService.getUserProfile(user1Id);
+        UserProfile user2 = userProfileService.getUserProfile(user2Id);
+
+        if (user1 == null || user2 == null) {
+            model.addAttribute("title", "Profile Not Found");
+            model.addAttribute("message", "One of the users was not found!");
+            return "error/404";
+        }
+
+        int score = userProfileService.calculateMatchScore(user1, user2);
+        List<String> result = userProfileService.getMatchResult(score);
+
+        model.addAttribute("userProfiles", userProfileService.getAllUserProfile());
+        model.addAttribute("user1", user1);
+        model.addAttribute("user2", user2);
+        model.addAttribute("score", score);
+        model.addAttribute("message", result.get(0)); 
+        model.addAttribute("imageUrl", result.get(1)); 
+
+        return "profile/match";
+    }
 }
