@@ -5,36 +5,38 @@
     <title>Detail Post</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f9;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f9fafc;
             margin: 0;
             padding: 40px 20px;
+            color: #333;
         }
 
         .container {
             background: #fff;
-            padding: 20px 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,.08);
-            max-width: 650px;
+            padding: 25px 30px;
+            border-radius: 14px;
+            box-shadow: 0 6px 16px rgba(0,0,0,.08);
+            max-width: 700px;
             margin: auto;
         }
 
         h1 {
             text-align: center;
-            margin-bottom: 25px;
-            color: #333;
+            margin-bottom: 30px;
+            color: #222;
+            font-size: 24px;
         }
 
         .post-header {
             display: flex;
             align-items: center;
-            margin-bottom: 15px;
+            margin-bottom: 18px;
         }
 
         .avatar {
-            width: 45px;
-            height: 45px;
+            width: 50px;
+            height: 50px;
             border-radius: 50%;
             background: #007bff;
             color: white;
@@ -43,53 +45,97 @@
             justify-content: center;
             font-weight: bold;
             font-size: 18px;
-            margin-right: 12px;
+            margin-right: 14px;
             text-transform: uppercase;
         }
 
         .username {
-            font-weight: bold;
-            font-size: 16px;
-            color: #333;
+            font-weight: 600;
+            font-size: 17px;
+            color: #222;
         }
 
         .date {
             font-size: 13px;
-            color: #777;
+            color: #888;
         }
 
         img {
             max-width: 100%;
-            border-radius: 8px;
-            margin: 15px 0;
+            border-radius: 10px;
+            margin: 20px 0;
         }
 
         .caption {
             margin-bottom: 20px;
             font-size: 15px;
             color: #444;
+            line-height: 1.5;
+        }
+
+        .btn-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 25px 0;
+        }
+
+        .btn-group-left,
+        .btn-group-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .btn {
-            padding: 7px 14px;
+            padding: 8px 16px;
             border-radius: 6px;
             text-decoration: none;
-            margin: 3px;
             font-size: 14px;
             display: inline-block;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
         }
 
         .btn-primary { background: #007bff; color: white; }
         .btn-warning { background: #ffc107; color: black; }
-        .btn-danger {
-            background: #dc3545;
-            color: white;
-            border: none;
-            cursor: pointer;
+        .btn-danger { background: #dc3545; color: white; border: none; cursor: pointer; }
+        .btn-success { background: #28a745; color: white; border: none; cursor: pointer; }
+
+        select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
         }
 
-        .btn-group {
-            text-align: center;
+        .likes-section {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .likes-section b {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .likes-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .likes-section li {
+            margin: 4px 0;
+            font-size: 14px;
+            padding: 4px 8px;
+            background: #f4f6f8;
+            border-radius: 6px;
+            display: inline-block;
         }
     </style>
 </head>
@@ -108,13 +154,40 @@
     <img th:src="${post.imageUrl}" alt="Post Image">
     <p class="caption" th:text="${post.caption}"></p>
 
-    <div class="btn-group">
-        <a class="btn btn-primary" th:href="@{/posts}">Back</a>
-        <a class="btn btn-warning" th:href="@{'/posts/update/' + ${post.id}}">Edit</a>
-        <form th:action="@{'/posts/delete/' + ${post.id}}" method="post" style="display:inline;">
-            <input type="hidden" name="_method" value="delete">
-            <button type="submit" class="btn btn-danger">Delete</button>
-        </form>
+    <!-- tombol -->
+    <div class="btn-row">
+        <div class="btn-group-left">
+            <a class="btn btn-primary" th:href="@{/posts}">Back</a>
+        </div>
+
+        <div class="btn-group-right">
+            <!-- Like form -->
+            <form th:action="@{'/posts/' + ${post.id} + '/like'}" method="post" style="display:inline;">
+                <select name="userId" required>
+                    <option th:each="user : ${userProfiles}"
+                            th:value="${user.id}"
+                            th:text="${user.name}"></option>
+                </select>
+                <button type="submit" class="btn btn-success">👍 Like</button>
+            </form>
+
+            <a class="btn btn-warning" th:href="@{'/posts/update/' + ${post.id}}">Edit</a>
+
+            <!-- Delete form -->
+            <form th:action="@{'/posts/delete/' + ${post.id}}" method="post" style="display:inline;">
+                <input type="hidden" name="_method" value="delete">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Likes section -->
+    <div class="likes-section">
+        <b>❤️ Liked by:</b>
+        <span th:if="${post.likes == null or #lists.isEmpty(post.likes)}">No likes yet.</span>
+        <ul th:if="${post.likes != null and !#lists.isEmpty(post.likes)}">
+            <li th:each="user : ${post.likes}" th:text="${user.name}"></li>
+        </ul>
     </div>
 </div>
 </body>

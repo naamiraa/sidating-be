@@ -17,7 +17,7 @@ public class UserProfile {
     private UUID id;
     private String name;
     private String nickname;
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    // @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate birthdate;
     private String hobbies;
     private String gender;

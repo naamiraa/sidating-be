@@ -98,15 +98,15 @@
 <div class="container">
     <h1 th:text="${isEdit} ? 'Edit Post' : 'Create New Post'"></h1>
 
-    <form th:action="${isEdit} ? @{'/posts/update/' + ${post.id}} : @{/posts/create}" 
-          th:object="${post}" method="post">
+    <form th:action="@{${isEdit} ? '/posts/update/' + ${post.id} : '/posts/create'}"
+        th:object="${post}" method="post">
 
         <input type="hidden" name="_method" value="put" th:if="${isEdit}"/>
 
         <div>
             <label>User</label>
             <select th:field="*{userProfileId}" required>
-                <option th:each="user : ${users}"
+                <option th:each="user : ${userProfiles}"
                         th:value="${user.id}"
                         th:text="${user.name}"></option>
             </select>
