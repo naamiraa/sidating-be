@@ -1,83 +1,54 @@
 package io.namiraaulia.sidating_app_be.controller;
 
-import io.namiraaulia.sidating_app_be.model.UserProfile;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-
-import java.time.LocalDate;
-import java.util.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import io.namiraaulia.sidating_app_be.model.UserProfile;
+import io.namiraaulia.sidating_app_be.service.UserProfileService;
 
 @Controller
 @RequestMapping("/profile")
-public class UserProfileController { 
-    private List<UserProfile> userProfileDB = new ArrayList<>();
+public class UserProfileController {
 
-    public UserProfileController(){
-        userProfileDB.add(UserProfile.builder()
-            .id(UUID.randomUUID())
-            .name("Namira Aulia")
-            .nickname("Namira")
-            .birthdate(LocalDate.of(2006,2, 17))
-            .hobbies("Cycling")
-            .gender("FEMALE")
-            .location("Jakarta")
-            .bio("Information System Student.")
-            .email("namira@example.com")
-            .phoneNumber("081234567890")
-            .interests("Technology, Project Management")
-            .createdAt(LocalDate.now())
-            .updatedAt(LocalDate.now())
-            .isActive(true)
-            .build()
-        );
-
-        userProfileDB.add(UserProfile.builder()
-            .id(UUID.randomUUID())
-            .name("Dek Depe")
-            .nickname("Depe")
-            .birthdate(LocalDate.of(2003, 2, 15))
-            .hobbies("Traveling")
-            .gender("Male")
-            .location("Depok")
-            .bio("Master Coder")
-            .email("depe@example.com")
-            .phoneNumber("089876543211")
-            .interests("Traveling, Hiking")
-            .createdAt(LocalDate.now())
-            .updatedAt(LocalDate.now())
-            .isActive(true)
-            .build()
-        );
-    }
-
-    public List<UserProfile> getAllProfiles() {
-        return userProfileDB;
-    }
+    @Autowired
+    private UserProfileService userProfileService;
 
     @GetMapping
     public String getAllProfile(Model model) {
-        model.addAttribute("userProfiles", userProfileDB);
+        List<UserProfile> userProfilesList = userProfileService.getAllUserProfile();
+        model.addAttribute("userProfiles", userProfilesList);
         return "profile/view-all";
     }
 
+
     @GetMapping("/{id}")
     public String getProfileById(@PathVariable UUID id, Model model) {
-        Optional<UserProfile> userProfileOptional = userProfileDB.stream()
-            .filter(user -> user.getId().equals(id))
-            .findFirst();
-        
-        if (userProfileOptional.isEmpty()){
+
+        UserProfile userProfile = userProfileService.getUserProfile(id);
+
+        if (userProfile == null){
             model.addAttribute("title", "Profile Not Found");
             model.addAttribute("message", "Profile with ID " + id + " not found.");
             return "error/404";
         }
 
-        model.addAttribute("userProfile", userProfileOptional.get());
+        model.addAttribute("userProfile", userProfile);
         return "profile/detail";
     }
+
 
     @GetMapping("/create")
     public String formProfile(Model model) {
@@ -86,64 +57,56 @@ public class UserProfileController {
         return "profile/form";
     }
 
+
     @PostMapping("/create")
     public String createProfile(@ModelAttribute UserProfile userProfile,
                                 RedirectAttributes redirectAttributes) {
-        userProfile.setId(UUID.randomUUID());
-        userProfile.setCreatedAt(LocalDate.now());
-        userProfile.setUpdatedAt(LocalDate.now());
-        userProfileDB.add(userProfile);
-
+        UserProfile createdProfile = userProfileService.createUserProfile(userProfile);
         redirectAttributes.addFlashAttribute("successMessage",
-                "Successfully create new profile with ID " + userProfile.getId());
-        
+                "Successfully create new profile with ID " + createdProfile.getId());
+       
         return "redirect:/profile";
     }
 
+
     @GetMapping("/update/{id}")
     public String formEditProfile(@PathVariable UUID id, Model model){
-        Optional<UserProfile> userProfileOptional = userProfileDB.stream()
-                .filter(user -> user.getId().equals(id))
-                .findFirst();
-
-        if (userProfileOptional.isEmpty()){
+        UserProfile userProfile = userProfileService.getUserProfile(id);
+       
+        if (userProfile == null) {
             model.addAttribute("title", "Profile Not Found");
             model.addAttribute("message", "Profile with ID " + id + " not found.");
             return "error/404";
         }
 
         model.addAttribute("isEdit", true);
-        model.addAttribute("userProfile", userProfileOptional.get());
+        model.addAttribute("userProfile", userProfile);
         model.addAttribute("profileId", id);
 
         return "profile/form";
     }
-    
+   
     @PutMapping("/update/{id}")
-    public String updateProfile(@PathVariable UUID id, 
+    public String updateProfile(@PathVariable UUID id,
                                 @ModelAttribute UserProfile updatedProfile,
                                 RedirectAttributes redirectAttributes) {
-        for (int i = 0; i < userProfileDB.size(); i++){
-            if (userProfileDB.get(i).getId().equals(id)){
-                updatedProfile.setId(id);
-                updatedProfile.setCreatedAt(userProfileDB.get(i).getCreatedAt());
-                updatedProfile.setUpdatedAt(LocalDate.now());
-                userProfileDB.set(i, updatedProfile);
-
-                redirectAttributes.addFlashAttribute("successMessage",
+        UserProfile userProfile = userProfileService.updateUserProfile(updatedProfile);
+        if (userProfile == null) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Profile with ID " + id + " not found.");
+        } else {
+            redirectAttributes.addFlashAttribute("successMessage",
                     "Succesfully update profile with ID " + id);
-                break;   
-            }
         }
-        
+       
         return "redirect:/profile";
     }
 
     @DeleteMapping("/delete/{id}")
     public String deleteProfile(@PathVariable UUID id, RedirectAttributes redirectAttributes){
-        boolean removed = userProfileDB.removeIf(user -> user.getId().equals(id));
+        UserProfile removed = userProfileService.deleteProfile(id);
 
-        if(removed){
+        if(removed != null){
             redirectAttributes.addFlashAttribute("successMessage",
                 "Sucessfully delete profile with ID " + id);
         } else{
@@ -153,7 +116,44 @@ public class UserProfileController {
 
         return "redirect:/profile";
     }
-    
-    
 
+    @GetMapping("/match")
+    public String matchForm(Model model) {
+        model.addAttribute("userProfiles", userProfileService.getAllUserProfile());
+        return "profile/match";
+    }
+
+    @PostMapping("/match")
+    public String calculateMatch(
+            @RequestParam UUID user1Id,
+            @RequestParam UUID user2Id,
+            Model model
+    ) {
+        if (user1Id == null || user2Id == null) {
+            model.addAttribute("title", "Match Error");
+            model.addAttribute("message", "Both users must be selected to make a match!");
+            return "error/404"; 
+        }
+
+        UserProfile user1 = userProfileService.getUserProfile(user1Id);
+        UserProfile user2 = userProfileService.getUserProfile(user2Id);
+
+        if (user1 == null || user2 == null) {
+            model.addAttribute("title", "Profile Not Found");
+            model.addAttribute("message", "One of the users was not found!");
+            return "error/404";
+        }
+
+        int score = userProfileService.calculateMatchScore(user1, user2);
+        List<String> result = userProfileService.getMatchResult(score);
+
+        model.addAttribute("userProfiles", userProfileService.getAllUserProfile());
+        model.addAttribute("user1", user1);
+        model.addAttribute("user2", user2);
+        model.addAttribute("score", score);
+        model.addAttribute("message", result.get(0)); 
+        model.addAttribute("imageUrl", result.get(1)); 
+
+        return "profile/match";
+    }
 }

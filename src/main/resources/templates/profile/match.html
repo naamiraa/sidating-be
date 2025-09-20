@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Love Match Score</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f9f9f9; margin: 20px; }
+        nav {
+            background: #007bff; padding: 10px 20px; display: flex;
+            justify-content: space-between; align-items: center; color: white;
+        }
+        nav a { color: white; text-decoration: none; margin: 0 10px; }
+        nav a:hover { text-decoration: underline; }
+        .container { background: #fff; padding: 20px; border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,.1); max-width: 600px; margin: auto; }
+        h1 { text-align: center; }
+        label { display: block; margin-top: 10px; }
+        .result p {
+        font-size: 20px; 
+        color: #555;
+        margin-top: 8px;
+        }
+        select, button { width: 100%; padding: 8px; margin-top: 5px; border-radius: 4px; border: 1px solid #ccc; }
+        button { background: #007bff; color: #fff; font-size: 16px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { text-align: center; margin-top: 20px; }
+        .result img { max-width: 300px; border-radius: 8px; margin-top: 10px; }
+        .alert-error { background: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+    <div><b>Sidating-App</b></div>
+    <div>
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/profile}">Profile</a>
+        <a th:href="@{/posts}">Posts</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Love Match Score ❤️</h1>
+
+    <form th:action="@{/profile/match}" method="post">
+        <label for="user1">User 1</label>
+        <select name="user1Id" id="user1">
+            <option th:each="u : ${userProfiles}"
+                    th:value="${u.id}"
+                    th:text="${u.name}"
+                    th:selected="${user1 != null and u.id == user1.id}">
+            </option>
+        </select>
+
+        <label for="user2">User 2</label>
+        <select name="user2Id" id="user2">
+            <option th:each="u : ${userProfiles}"
+                    th:value="${u.id}"
+                    th:text="${u.name}"
+                    th:selected="${user2 != null and u.id == user2.id}">
+            </option>
+        </select>
+
+        <button type="submit">Match</button>
+    </form>
+
+    <!-- Error handling -->
+    <div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
+
+    <!-- Hasil -->
+    <div th:if="${score != null}" class="result">
+        <h2 th:text="'Match Score: ' + ${score} + '%'"></h2>
+        <p th:text="${message}"></p>
+        <img th:src="${imageUrl}" alt="Match Result">
+    </div>
+</div>
+
+</body>
+</html>
