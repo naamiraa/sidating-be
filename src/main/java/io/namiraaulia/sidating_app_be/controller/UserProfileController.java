@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import io.namiraaulia.sidating_app_be.dto.user.CreateUserDto;
+import io.namiraaulia.sidating_app_be.dto.user.ReadUserProfileDto;
 import io.namiraaulia.sidating_app_be.dto.user.UpdateUserDto;
 import io.namiraaulia.sidating_app_be.model.UserProfile;
 import io.namiraaulia.sidating_app_be.service.UserProfileService;
@@ -30,14 +31,24 @@ public class UserProfileController {
     @Autowired
     private UserProfileService userProfileService;
 
+    // @GetMapping
+    // public String getAllProfile(Model model) {
+    //     List<UserProfile> userProfilesList = userProfileService.getAllUserProfile();
+    //     model.addAttribute("userProfiles", userProfilesList);
+    //     return "profile/view-all";
+    // }
+
+
+    
+    // UserProfileController - Update method getAllProfile
     @GetMapping
     public String getAllProfile(Model model) {
-        List<UserProfile> userProfilesList = userProfileService.getAllUserProfile();
+        List<ReadUserProfileDto> userProfilesList = userProfileService.getAllUserProfileDto();
         model.addAttribute("userProfiles", userProfilesList);
         return "profile/view-all";
     }
 
-
+    
     @GetMapping("/{id}")
     public String getProfileById(@PathVariable UUID id, Model model) {
 

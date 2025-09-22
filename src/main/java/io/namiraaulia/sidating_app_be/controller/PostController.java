@@ -2,6 +2,7 @@ package io.namiraaulia.sidating_app_be.controller;
 
 
 import io.namiraaulia.sidating_app_be.dto.post.CreatePostDto;
+import io.namiraaulia.sidating_app_be.dto.post.ReadPostDto;
 import io.namiraaulia.sidating_app_be.dto.post.UpdatePostDto;
 import io.namiraaulia.sidating_app_be.model.Post;
 import io.namiraaulia.sidating_app_be.service.PostService;
@@ -30,21 +31,25 @@ public class PostController {
     @Autowired
     private UserProfileService userProfileService;
 
+
     @GetMapping
     public String getAllPosts(
             @RequestParam(required = false) UUID userId,
             @RequestParam(required = false, defaultValue = "desc") String sort,
             Model model) {
 
-        List<Post> filteredPosts = postService.getAllPost(userId, sort);
+        List<ReadPostDto> filteredPosts = postService.getAllPostDto(userId, sort);
 
         model.addAttribute("posts", filteredPosts);
-        model.addAttribute("userProfiles", userProfileService.getAllUserProfile());
+        model.addAttribute("userProfiles", userProfileService.getAllUserProfile()); 
         model.addAttribute("selectedUser", userId);
         model.addAttribute("selectedSort", sort);
         
         return "posts/view-all";
     }
+
+
+
 
     @GetMapping("/{id}")
     public String viewPost(@PathVariable UUID id, Model model) {
@@ -112,10 +117,9 @@ public class PostController {
             return "error/404";
         }
 
-        // Build UpdatePostDto with all required fields
         UpdatePostDto postDto = UpdatePostDto.builder()
                 .id(post.getId())
-                .userProfileId(post.getUserProfile().getId()) // Add this line
+                .userProfileId(post.getUserProfile().getId()) 
                 .caption(post.getCaption())
                 .imageUrl(post.getImageUrl())
                 .build();
@@ -159,7 +163,6 @@ public class PostController {
             return "posts/form";
         }
 
-        // Ensure ID is set correctly
         postDto.setId(id);
         Post updatedPost = postService.updatePost(postDto);
         

@@ -11,22 +11,6 @@ import lombok.NoArgsConstructor;
 
 import java.util.UUID;
 
-// @Data
-// @Builder
-// @NoArgsConstructor
-// @AllArgsConstructor
-// public class UpdatePostDto {
-//     private UUID id;
-
-//     private UUID userProfileId;
-
-//     @NotEmpty
-//     private String caption;
-
-//     private String imageUrl;
-// }
-
-
 @Data
 @Builder
 @NoArgsConstructor

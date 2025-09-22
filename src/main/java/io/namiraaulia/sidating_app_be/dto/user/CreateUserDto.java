@@ -13,41 +13,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
-// @Data
-// @Builder
-// @AllArgsConstructor
-// @NoArgsConstructor
-// public class CreateUserDto {
-//     @NotEmpty()
-//     private String name;
-
-//     @NotEmpty()
-//     private String nickname;
-
-//     @DateTimeFormat(pattern = "yyyy-mm-dd")
-//     private LocalDate birthdate;
-
-//     private String hobbies;
-
-//     private String gender;
-
-//     private String location;
-
-//     private String bio;
-
-//     @NotEmpty
-//     private String email;
-
-//     @NotEmpty
-//     private String phoneNumber;
-
-//     private String interests;
-
-//     private boolean isActive;
-
-// }
-
-
 @Data
 @Builder
 @AllArgsConstructor

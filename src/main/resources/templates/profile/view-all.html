@@ -28,6 +28,7 @@
         .alert { padding: 10px; border-radius: 4px; margin-bottom: 15px; }
         .alert-success { background: #d4edda; color: #155724; }
         .alert-error { background: #f8d7da; color: #721c24; }
+        
     </style>
 </head>
 <body>
@@ -50,7 +51,6 @@
         <a class="btn-primary" th:href="@{/profile/create}">Tambah Profile</a>
         <a class="btn-warning" th:href="@{/profile/match}">Match Score</a>
 
-
         <table>
             <thead>
             <tr>
@@ -58,6 +58,8 @@
                 <th>Nickname</th>
                 <th>Email</th>
                 <th>Lokasi</th>
+                <th>Age</th>
+                <th>Age Group</th>
                 <th>Aksi</th>
             </tr>
             </thead>
@@ -67,6 +69,12 @@
                 <td th:text="${profile.nickname}"></td>
                 <td th:text="${profile.email}"></td>
                 <td th:text="${profile.location}"></td>
+                <td>
+                    <span th:text="${profile.age != null ? profile.age + ' years' : 'N/A'}">Age</span>
+                </td>
+                <td>
+                    <span th:text="${profile.ageGroup}">Age Group</span>
+                </td>
                 <td>
                     <a class="btn-primary" th:href="@{'/profile/' + ${profile.id}}">Detail</a>
                     <a class="btn-warning" th:href="@{'/profile/update/' + ${profile.id}}">Edit</a>

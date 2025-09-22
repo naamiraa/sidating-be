@@ -5,11 +5,13 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-
+import java.util.stream.Collectors;
+import java.time.Duration;
 
 import org.springframework.stereotype.Service;
 
 import io.namiraaulia.sidating_app_be.dto.post.CreatePostDto;
+import io.namiraaulia.sidating_app_be.dto.post.ReadPostDto;
 import io.namiraaulia.sidating_app_be.dto.post.UpdatePostDto;
 import io.namiraaulia.sidating_app_be.model.Post;
 import io.namiraaulia.sidating_app_be.model.UserProfile;
@@ -110,7 +112,6 @@ public class PostServiceImpl implements PostService {
         post.setCaption(dto.getCaption());
         if (dto.getImageUrl() != null) post.setImageUrl(dto.getImageUrl());
 
-        // update user profile juga kalau ada perubahan
         if (dto.getUserProfileId() != null) {
             UserProfile newAuthor = userProfileService.getUserProfile(dto.getUserProfileId());
             if (newAuthor != null) {
@@ -163,4 +164,72 @@ public class PostServiceImpl implements PostService {
 
         return postRepository.save(post);
     }
+
+
+    @Override
+    public List<ReadPostDto> getAllPostDto(UUID userId, String sort) {
+        List<Post> posts = getAllPost(userId, sort); 
+        return posts.stream()
+                .map(this::convertToReadDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public ReadPostDto getPostDto(UUID id) {
+        Post post = getPost(id); 
+        if (post == null) return null;
+        return convertToReadDto(post);
+    }
+
+    @Override
+    public String calculateTimeAgo(LocalDateTime createdAt) {
+        if (createdAt == null) return "Unknown";
+        
+        LocalDateTime now = LocalDateTime.now();
+        Duration duration = Duration.between(createdAt, now);
+        
+        long minutes = duration.toMinutes();
+        long hours = duration.toHours();
+        long days = duration.toDays();
+        
+        if (minutes < 60) {
+            return "Just Now";
+        } else if (hours < 24) {
+            return hours + " hour" + (hours == 1 ? "" : "s") + " ago";
+        } else if (days < 7) {
+            return days + " day" + (days == 1 ? "" : "s") + " ago";
+        } else if (days < 30) {
+            long weeks = days / 7;
+            return weeks + " week" + (weeks == 1 ? "" : "s") + " ago";
+        } else if (days < 365) {
+            long months = days / 30;
+            return months + " month" + (months == 1 ? "" : "s") + " ago";
+        } else {
+            long years = days / 365;
+            return years + " year" + (years == 1 ? "" : "s") + " ago";
+        }
+    }
+
+    private ReadPostDto convertToReadDto(Post post) {
+        String timeAgo = calculateTimeAgo(post.getCreatedAt());
+        
+        // Get likes as list of user names
+        List<String> likeNames = post.getLikes().stream()
+                .map(userProfile -> userProfile.getName())
+                .collect(Collectors.toList());
+        
+        return ReadPostDto.builder()
+                .id(post.getId())
+                .userProfileId(post.getUserProfile().getId())
+                .userProfileName(post.getUserProfile().getName())
+                .imageUrl(post.getImageUrl())
+                .caption(post.getCaption())
+                .createdAt(post.getCreatedAt())
+                .likes(likeNames)
+                .likeCount(post.getLikes().size())
+                .timeAgo(timeAgo)
+                .build();
+    }
+
+
 }
