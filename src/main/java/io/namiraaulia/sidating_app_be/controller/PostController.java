@@ -1,10 +1,12 @@
 package io.namiraaulia.sidating_app_be.controller;
 
 
+import io.namiraaulia.sidating_app_be.dto.post.CreatePostDto;
+import io.namiraaulia.sidating_app_be.dto.post.UpdatePostDto;
 import io.namiraaulia.sidating_app_be.model.Post;
 import io.namiraaulia.sidating_app_be.service.PostService;
 import io.namiraaulia.sidating_app_be.service.UserProfileService;
-
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -61,7 +63,7 @@ public class PostController {
 
     @GetMapping("/create")
     public String createPostForm(Model model) {
-        model.addAttribute("post", new Post());
+        model.addAttribute("postDto", new CreatePostDto());
         model.addAttribute("userProfiles", userProfileService.getAllUserProfile());
         model.addAttribute("isEdit", false);
         return "posts/form";
@@ -69,58 +71,62 @@ public class PostController {
 
 
     @PostMapping("/create")
-    public String createPost(@ModelAttribute Post post, RedirectAttributes redirectAttributes) {
-        Post newPost = postService.createPost(post);
-        if(newPost == null) {
-            redirectAttributes.addFlashAttribute("message", "Failed create new post");
+    public String createPost(@Valid @ModelAttribute("postDto") CreatePostDto postDto,
+                             RedirectAttributes redirectAttributes) {
+        Post newPost = postService.createPost(postDto);
+        if (newPost == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create new post");
             return "redirect:/posts";
         }
-        redirectAttributes.addFlashAttribute("message", "Successfully create new post");
+        redirectAttributes.addFlashAttribute("successMessage", "Successfully created new post");
         return "redirect:/posts";
     }
+
 
     @GetMapping("/update/{id}")
     public String updatePostForm(@PathVariable UUID id, Model model) {
         Post post = postService.getPost(id);
-
-
         if (post == null) {
             model.addAttribute("title", "Post Not Found");
             model.addAttribute("message", "Post with ID " + id + " not found.");
             return "error/404";
         }
 
+        UpdatePostDto postDto = UpdatePostDto.builder()
+                .id(post.getId())
+                .caption(post.getCaption())
+                .imageUrl(post.getImageUrl())
+                .build();
 
-        model.addAttribute("post", post);
+        model.addAttribute("postDto", postDto);
         model.addAttribute("userProfiles", userProfileService.getAllUserProfile());
-        model.addAttribute("postId", id);
         model.addAttribute("isEdit", true);
         return "posts/form";
     }
 
+
     @PutMapping("/update/{id}")
     public String updatePost(@PathVariable UUID id,
-                            @ModelAttribute Post post,
-                            RedirectAttributes redirectAttributes) {
-        Post updatedPost = postService.updatePost(post);
+                             @Valid @ModelAttribute UpdatePostDto postDto,
+                             RedirectAttributes redirectAttributes) {
+        postDto.setId(id);
+        Post updatedPost = postService.updatePost(postDto);
         if (updatedPost == null) {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Post with ID " + id + " not found.");
             return "redirect:/posts";
         }
         redirectAttributes.addFlashAttribute("successMessage",
-                "Successfully update post with ID " + id);
+                "Successfully updated post with ID " + id);
         return "redirect:/posts";
     }
-
 
     @DeleteMapping("/delete/{id}")
     public String deletePost(@PathVariable UUID id, RedirectAttributes redirectAttributes) {
         Post removedPost = postService.deletePost(id);
-
         if (removedPost != null) {
             redirectAttributes.addFlashAttribute("successMessage",
-                    "Successfully delete post with ID " + id);
+                    "Successfully deleted post with ID " + id);
         } else {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Post with ID " + id + " not found");
@@ -130,10 +136,10 @@ public class PostController {
 
     @PostMapping("/{id}/like")
     public String likePost(@PathVariable UUID id,
-            @RequestParam UUID userId,
-            RedirectAttributes redirectAttributes) {
+                           @RequestParam UUID userId,
+                           RedirectAttributes redirectAttributes) {
         Post likedPost = postService.likePost(id, userId);
-        if(likedPost == null) {
+        if (likedPost == null) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to like post.");
         } else {
             redirectAttributes.addFlashAttribute("successMessage", "Post liked!");

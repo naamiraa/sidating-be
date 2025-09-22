@@ -3,10 +3,13 @@ package io.namiraaulia.sidating_app_be.controller;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import io.namiraaulia.sidating_app_be.dto.user.CreateUserDto;
+import io.namiraaulia.sidating_app_be.dto.user.UpdateUserDto;
 import io.namiraaulia.sidating_app_be.model.UserProfile;
 import io.namiraaulia.sidating_app_be.service.UserProfileService;
 
@@ -19,45 +22,67 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(UserProfileController.class)
-class UserProfileControllerTest {
-   
+@SpringBootTest
+@AutoConfigureMockMvc
+public class UserProfileControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
     @MockBean
-    private UserProfileService userProfileService;;
+    private UserProfileService userProfileService;
 
     private UUID existingId;
-    private UUID fakeId = UUID.randomUUID();
+    private UUID fakeId;
     private UserProfile dummyProfile;
 
     @BeforeEach
-    void setUp() {
-        existingId = UUID.randomUUID();
-        dummyProfile = UserProfile.builder()
-                .id(existingId)
+    void setup() {
+        CreateUserDto createUserDto = CreateUserDto.builder()
                 .name("Test User")
                 .nickname("Tester")
                 .email("test@example.com")
-                .phoneNumber("0811223344")
+                .phoneNumber("8811223344")
+                .birthdate(LocalDate.of(2008, 1, 1))
                 .build();
-        userProfileService.createUserProfile(dummyProfile);
+
+        // Dummy data untuk UserProfile
+        this.existingId = UUID.randomUUID();
+        this.fakeId = UUID.randomUUID();
+
+        this.dummyProfile = UserProfile.builder()
+                .id(existingId)
+                .name(createUserDto.getName())
+                .nickname(createUserDto.getNickname())
+                .email(createUserDto.getEmail())
+                .phoneNumber(createUserDto.getPhoneNumber())
+                .birthdate(createUserDto.getBirthdate())
+                .build();
+
+        // Stubbing behavior pakai Mockito
+        when(userProfileService.createUserProfile(any(CreateUserDto.class)))
+                .thenReturn(dummyProfile);
 
         List<UserProfile> profiles = List.of(dummyProfile);
+        when(userProfileService.getAllUserProfile())
+                .thenReturn(profiles);
 
-        when(userProfileService.getAllUserProfile()).thenReturn(profiles);
-        when(userProfileService.getUserProfile(existingId)).thenReturn(dummyProfile);
-        when(userProfileService.getUserProfile(fakeId)).thenReturn(null);
-        when(userProfileService.createUserProfile(any(UserProfile.class))).thenReturn(dummyProfile);
-        when(userProfileService.updateUserProfile(any(UserProfile.class))).thenAnswer(invocation -> {
-            UserProfile arg = invocation.getArgument(0);
-            if (arg.getId() != null && arg.getId().equals(existingId)) return dummyProfile;
-            return null;
-        });
-        when(userProfileService.deleteProfile(existingId)).thenReturn(dummyProfile);
-        when(userProfileService.deleteProfile(fakeId)).thenReturn(null);
+        when(userProfileService.getUserProfile(existingId))
+                .thenReturn(dummyProfile);
+
+        when(userProfileService.getUserProfile(fakeId))
+                .thenReturn(null);
+
+        when(userProfileService.updateUserProfile(any(UpdateUserDto.class)))
+                .thenReturn(dummyProfile);
+
+        when(userProfileService.deleteProfile(existingId))
+                .thenReturn(dummyProfile);
+
+        when(userProfileService.deleteProfile(fakeId))
+                .thenReturn(null);
     }
+
+
 
     @Test
     void testGetAllProfiles() throws Exception {
@@ -175,16 +200,11 @@ class UserProfileControllerTest {
     void testCalculateMatchSuccess() throws Exception {
         UUID user1Id = existingId;
         UUID user2Id = UUID.randomUUID();
-        UserProfile user2 = UserProfile.builder()
-                .id(user2Id)
-                .name("Partner")
-                .gender("FEMALE")
-                .birthdate(LocalDate.of(2000, 2, 2))
-                .build();
 
-        when(userProfileService.getUserProfile(user2Id)).thenReturn(user2);
-        when(userProfileService.calculateMatchScore(any(UserProfile.class), any(UserProfile.class))).thenReturn(80);
-        when(userProfileService.getMatchResult(80)).thenReturn(List.of("Cocok", "http://example.com/img.jpg"));
+        when(userProfileService.getRandomMatchScore(user1Id, user2Id)).thenReturn(80);
+        when(userProfileService.getMatchMessage(80)).thenReturn("Cocok");
+        when(userProfileService.getMatchImage(80)).thenReturn("http://example.com/img.jpg");
+
 
         mockMvc.perform(post("/profile/match")
                         .param("user1Id", user1Id.toString())

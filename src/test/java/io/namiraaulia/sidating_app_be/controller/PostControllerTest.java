@@ -1,5 +1,7 @@
 package io.namiraaulia.sidating_app_be.controller;
 
+import io.namiraaulia.sidating_app_be.dto.post.CreatePostDto;
+import io.namiraaulia.sidating_app_be.dto.post.UpdatePostDto;
 import io.namiraaulia.sidating_app_be.model.Post;
 import io.namiraaulia.sidating_app_be.model.UserProfile;
 import io.namiraaulia.sidating_app_be.service.PostService;
@@ -61,8 +63,8 @@ class PostControllerTest {
                 .email("namira@example.com")
                 .phoneNumber("081234567890")
                 .interests("Technology, AI")
-                .createdAt(LocalDate.now())
-                .updatedAt(LocalDate.now())
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
                 .isActive(true)
                 .build();
 
@@ -86,8 +88,9 @@ class PostControllerTest {
                 if (id.equals(existingPostId)) return post;
                 return null;
         });
-        when(postService.createPost(any(Post.class))).thenReturn(post);
-        when(postService.updatePost(any(Post.class))).thenReturn(post);
+
+        when(postService.createPost(any(CreatePostDto.class))).thenReturn(post);
+        when(postService.updatePost(any(UpdatePostDto.class))).thenReturn(post);
         when(postService.deletePost(existingPostId)).thenReturn(post);
         when(postService.likePost(eq(existingPostId), eq(existingUserId))).thenReturn(post);
         when(postService.likePost(eq(existingPostId), eq(fakeUserId))).thenReturn(null);

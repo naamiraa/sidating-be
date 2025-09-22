@@ -16,8 +16,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import io.namiraaulia.sidating_app_be.dto.user.CreateUserDto;
+import io.namiraaulia.sidating_app_be.dto.user.UpdateUserDto;
 import io.namiraaulia.sidating_app_be.model.UserProfile;
 import io.namiraaulia.sidating_app_be.service.UserProfileService;
+import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/profile")
@@ -59,12 +62,11 @@ public class UserProfileController {
 
 
     @PostMapping("/create")
-    public String createProfile(@ModelAttribute UserProfile userProfile,
+    public String createProfile(@Valid @ModelAttribute CreateUserDto createUserDto,
                                 RedirectAttributes redirectAttributes) {
-        UserProfile createdProfile = userProfileService.createUserProfile(userProfile);
+        UserProfile createdProfile = userProfileService.createUserProfile (createUserDto);
         redirectAttributes.addFlashAttribute("successMessage",
-                "Successfully create new profile with ID " + createdProfile.getId());
-       
+                    "Successfully create new profile with ID " + createdProfile.getId());
         return "redirect:/profile";
     }
 
@@ -88,9 +90,9 @@ public class UserProfileController {
    
     @PutMapping("/update/{id}")
     public String updateProfile(@PathVariable UUID id,
-                                @ModelAttribute UserProfile updatedProfile,
+                                @Valid @ModelAttribute UpdateUserDto updateUserDto,
                                 RedirectAttributes redirectAttributes) {
-        UserProfile userProfile = userProfileService.updateUserProfile(updatedProfile);
+        UserProfile userProfile = userProfileService.updateUserProfile(updateUserDto);
         if (userProfile == null) {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Profile with ID " + id + " not found.");
@@ -132,7 +134,7 @@ public class UserProfileController {
         if (user1Id == null || user2Id == null) {
             model.addAttribute("title", "Match Error");
             model.addAttribute("message", "Both users must be selected to make a match!");
-            return "error/404"; 
+            return "error/404";
         }
 
         UserProfile user1 = userProfileService.getUserProfile(user1Id);
@@ -144,15 +146,16 @@ public class UserProfileController {
             return "error/404";
         }
 
-        int score = userProfileService.calculateMatchScore(user1, user2);
-        List<String> result = userProfileService.getMatchResult(score);
+        int score = userProfileService.getRandomMatchScore(user1Id, user2Id);
+        String message = userProfileService.getMatchMessage(score);
+        String imageUrl = userProfileService.getMatchImage(score);
 
         model.addAttribute("userProfiles", userProfileService.getAllUserProfile());
         model.addAttribute("user1", user1);
         model.addAttribute("user2", user2);
         model.addAttribute("score", score);
-        model.addAttribute("message", result.get(0)); 
-        model.addAttribute("imageUrl", result.get(1)); 
+        model.addAttribute("message", message);
+        model.addAttribute("imageUrl", imageUrl);
 
         return "profile/match";
     }

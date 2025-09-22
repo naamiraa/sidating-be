@@ -4,25 +4,28 @@ package io.namiraaulia.sidating_app_be.service;
 import java.util.List;
 import java.util.UUID;
 
+import io.namiraaulia.sidating_app_be.dto.user.CreateUserDto;
+import io.namiraaulia.sidating_app_be.dto.user.UpdateUserDto;
 import io.namiraaulia.sidating_app_be.model.UserProfile;
 
 
 public interface UserProfileService {
    
-    UserProfile createUserProfile(UserProfile userProfile);
-
+    UserProfile createUserProfile(CreateUserDto createUserDto);
 
     List<UserProfile> getAllUserProfile();
    
     UserProfile getUserProfile(UUID id);
 
-    UserProfile updateUserProfile(UserProfile userProfile);
+    UserProfile updateUserProfile(UpdateUserDto updateUserDto);
 
     UserProfile deleteProfile(UUID id);
 
-    int calculateMatchScore(UserProfile user1, UserProfile user2);
+    int getRandomMatchScore(UUID userId1, UUID userId2);
 
-    List<String> getMatchResult(int score);
+    String getMatchMessage(int score);
+
+    String getMatchImage(int score);
 
 
 }
