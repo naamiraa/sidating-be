@@ -85,7 +85,7 @@ public class UserProfileServiceImpl implements UserProfileService {
             .email(updateUserDto.getEmail())
             .phoneNumber(updateUserDto.getPhoneNumber())
             .interests (updateUserDto.getInterests())
-            .isActive(updateUserDto.isActive())
+            .isActive(updateUserDto.getIsActive())
             .build();
         return userProfileRepository.save(userProfile);
     }

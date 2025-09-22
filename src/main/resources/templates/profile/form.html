@@ -10,53 +10,79 @@
         h1 { text-align: center; }
         label { display: block; margin-top: 10px; font-weight: bold; }
         input, textarea, select { width: 100%; padding: 8px; margin-top: 5px;
-            border: 1px solid #ccc; border-radius: 4px; }
+            border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .error { color: red; font-size: 13px; margin-top: 3px; }
         button { margin-top: 15px; padding: 8px 16px; border: none; border-radius: 4px;
             background: #28a745; color: #fff; cursor: pointer; }
         button:hover { background: #218838; }
         a { display: inline-block; margin-top: 10px; text-decoration: none;
             background: #007bff; color: #fff; padding: 6px 12px; border-radius: 4px; }
         a:hover { background: #0056b3; }
+        .checkbox-container { display: flex; align-items: center; margin-top: 10px; }
+        .checkbox-container input[type="checkbox"] { width: auto; margin-right: 8px; }
     </style>
 </head>
 <body>
 <div class="container">
-    <form th:action="${isEdit ? '/profile/update/'+ profileId : '/profile/create'}" th:method="${isEdit ? 'put' : 'post'}" th:object="${userProfile}">
+   <form th:action="${isEdit ? '/profile/update/' + profileId : '/profile/create'}"
+        method="post"
+        th:object="${userProfile}"
+        novalidate>
         <h1 th:text="${isEdit} ? 'Update Profile' : 'Create Profile'">Form Profile</h1>
-        <input type="hidden" name="_method" value="put" th:if="${isEdit}"/>
+        
+        <!-- Hidden fields for PUT method and ID -->
+        <input type="hidden" name="_method" value="put" th:if="${isEdit}" />
+        <input type="hidden" th:field="*{id}" th:if="${isEdit}" />
 
         <label>Name</label>
-        <input type="text" th:field="*{name}" required/>
+        <input type="text" th:field="*{name}"/>
+        <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="error"></div>
 
         <label>Nickname</label>
-        <input type="text" th:field="*{nickname}" required/>
+        <input type="text" th:field="*{nickname}"/>
+        <div th:if="${#fields.hasErrors('nickname')}" th:errors="*{nickname}" class="error"></div>
 
         <label>Email</label>
-        <input type="email" th:field="*{email}" required/>
+        <input type="email" th:field="*{email}"/>
+        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="error"></div>
 
         <label>Phone Number</label>
-        <input type="text" th:field="*{phoneNumber}" required/>
+        <input type="text" th:field="*{phoneNumber}"/>
+        <div th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}" class="error"></div>
 
         <label>Location</label>
         <input type="text" th:field="*{location}"/>
+        <div th:if="${#fields.hasErrors('location')}" th:errors="*{location}" class="error"></div>
 
         <label>Gender</label>
         <select th:field="*{gender}">
+            <option value="">Choose Gender</option>
             <option value="MALE">Male</option>
             <option value="FEMALE">Female</option>
         </select>
+        <div th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}" class="error"></div>
 
         <label>Birthdate</label>
         <input type="date" th:field="*{birthdate}"/>
+        <div th:if="${#fields.hasErrors('birthdate')}" th:errors="*{birthdate}" class="error"></div>
 
         <label>Hobbies</label>
         <input type="text" th:field="*{hobbies}"/>
+        <div th:if="${#fields.hasErrors('hobbies')}" th:errors="*{hobbies}" class="error"></div>
 
         <label>Interests</label>
         <input type="text" th:field="*{interests}"/>
+        <div th:if="${#fields.hasErrors('interests')}" th:errors="*{interests}" class="error"></div>
 
         <label>Bio</label>
         <textarea th:field="*{bio}" rows="3"></textarea>
+        <div th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}" class="error"></div>
+
+        <div class="checkbox-container">
+            <input type="checkbox" th:field="*{isActive}" id="isActive"/>
+            <label for="isActive">Active Profile</label>
+        </div>
+        <div th:if="${#fields.hasErrors('isActive')}" th:errors="*{isActive}" class="error"></div>
 
         <button type="submit">Save</button>
     </form>

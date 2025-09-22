@@ -74,7 +74,7 @@ public class UserProfile {
 
 
     @Column(name = "is_active")
-    private boolean isActive;
+    private Boolean isActive;
 
 
     @OneToMany (mappedBy= "userProfile", cascade = CascadeType.ALL, fetch = FetchType.LAZY)

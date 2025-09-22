@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -53,54 +54,132 @@ public class UserProfileController {
     }
 
 
+    // @GetMapping("/create")
+    // public String formProfile(Model model) {
+    //     CreateUserDto createUserDto = CreateUserDto.builder()
+    //         .isActive(true) // Default value
+    //         .build();
+            
+    //     model.addAttribute("isEdit", false);
+    //     model.addAttribute("userProfile", createUserDto);
+    //     return "profile/form";
+    // }
+
     @GetMapping("/create")
     public String formProfile(Model model) {
+        CreateUserDto createUserDto = CreateUserDto.builder()
+            .isActive(true) // Default value
+            .build();
+            
         model.addAttribute("isEdit", false);
-        model.addAttribute("userProfile", new UserProfile());
+        model.addAttribute("userProfile", createUserDto);
         return "profile/form";
     }
 
 
+    // @PostMapping("/create")
+    // public String createProfile(@Valid @ModelAttribute CreateUserDto createUserDto,
+    //                             RedirectAttributes redirectAttributes) {
+    //     UserProfile createdProfile = userProfileService.createUserProfile (createUserDto);
+    //     redirectAttributes.addFlashAttribute("successMessage",
+    //                 "Successfully create new profile with ID " + createdProfile.getId());
+    //     return "redirect:/profile";
+    // }
+
     @PostMapping("/create")
-    public String createProfile(@Valid @ModelAttribute CreateUserDto createUserDto,
-                                RedirectAttributes redirectAttributes) {
-        UserProfile createdProfile = userProfileService.createUserProfile (createUserDto);
+    public String createProfile(
+            @Valid @ModelAttribute("userProfile") CreateUserDto createUserDto,
+            BindingResult bindingResult,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        if (bindingResult.hasErrors()) {
+            // Kembalikan ke form kalau ada error
+            model.addAttribute("isEdit", false);
+            return "profile/form";
+        }
+
+        UserProfile createdProfile = userProfileService.createUserProfile(createUserDto);
         redirectAttributes.addFlashAttribute("successMessage",
-                    "Successfully create new profile with ID " + createdProfile.getId());
+                "Successfully created new profile with ID " + createdProfile.getId());
         return "redirect:/profile";
     }
 
 
+
     @GetMapping("/update/{id}")
-    public String formEditProfile(@PathVariable UUID id, Model model){
+    public String formEditProfile(@PathVariable UUID id, Model model) {
         UserProfile userProfile = userProfileService.getUserProfile(id);
-       
+    
         if (userProfile == null) {
             model.addAttribute("title", "Profile Not Found");
             model.addAttribute("message", "Profile with ID " + id + " not found.");
             return "error/404";
         }
 
+        // Convert UserProfile to UpdateUserDto
+        UpdateUserDto updateUserDto = UpdateUserDto.builder()
+            .id(userProfile.getId())
+            .name(userProfile.getName())
+            .nickname(userProfile.getNickname())
+            .birthdate(userProfile.getBirthdate())
+            .hobbies(userProfile.getHobbies())
+            .gender(userProfile.getGender())
+            .location(userProfile.getLocation())
+            .bio(userProfile.getBio())
+            .email(userProfile.getEmail())
+            .phoneNumber(userProfile.getPhoneNumber())
+            .interests(userProfile.getInterests())
+            .isActive(userProfile.getIsActive()) // Set default to true, or check what field name exists in UserProfile
+            .build();
+
         model.addAttribute("isEdit", true);
-        model.addAttribute("userProfile", userProfile);
+        model.addAttribute("userProfile", updateUserDto);
         model.addAttribute("profileId", id);
 
         return "profile/form";
     }
    
+    // @PutMapping("/update/{id}")
+    // public String updateProfile(@PathVariable UUID id,
+    //                             @Valid @ModelAttribute UpdateUserDto updateUserDto,
+    //                             RedirectAttributes redirectAttributes) {
+    //     UserProfile userProfile = userProfileService.updateUserProfile(updateUserDto);
+    //     if (userProfile == null) {
+    //         redirectAttributes.addFlashAttribute("errorMessage",
+    //                 "Profile with ID " + id + " not found.");
+    //     } else {
+    //         redirectAttributes.addFlashAttribute("successMessage",
+    //                 "Succesfully update profile with ID " + id);
+    //     }
+       
+    //     return "redirect:/profile";
+    // }
+
+
     @PutMapping("/update/{id}")
-    public String updateProfile(@PathVariable UUID id,
-                                @Valid @ModelAttribute UpdateUserDto updateUserDto,
-                                RedirectAttributes redirectAttributes) {
+    public String updateProfile(
+            @PathVariable UUID id,
+            @Valid @ModelAttribute("userProfile") UpdateUserDto updateUserDto,
+            BindingResult bindingResult,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", true);
+            model.addAttribute("profileId", id);
+            return "profile/form";
+        }
+
         UserProfile userProfile = userProfileService.updateUserProfile(updateUserDto);
         if (userProfile == null) {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Profile with ID " + id + " not found.");
         } else {
             redirectAttributes.addFlashAttribute("successMessage",
-                    "Succesfully update profile with ID " + id);
+                    "Successfully updated profile with ID " + id);
         }
-       
+
         return "redirect:/profile";
     }
 

@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -70,17 +71,36 @@ public class PostController {
     }
 
 
+    // @PostMapping("/create")
+    // public String createPost(@Valid @ModelAttribute("postDto") CreatePostDto postDto,
+    //                          RedirectAttributes redirectAttributes) {
+    //     Post newPost = postService.createPost(postDto);
+    //     if (newPost == null) {
+    //         redirectAttributes.addFlashAttribute("errorMessage", "Failed to create new post");
+    //         return "redirect:/posts";
+    //     }
+    //     redirectAttributes.addFlashAttribute("successMessage", "Successfully created new post");
+    //     return "redirect:/posts";
+    // }
+
     @PostMapping("/create")
-    public String createPost(@Valid @ModelAttribute("postDto") CreatePostDto postDto,
-                             RedirectAttributes redirectAttributes) {
-        Post newPost = postService.createPost(postDto);
-        if (newPost == null) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create new post");
-            return "redirect:/posts";
+    public String createPost(
+            @Valid @ModelAttribute("postDto") CreatePostDto postDto,
+            BindingResult bindingResult,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("userProfiles", userProfileService.getAllUserProfile());
+            model.addAttribute("isEdit", false);
+            return "posts/form";
         }
+
+        Post newPost = postService.createPost(postDto);
         redirectAttributes.addFlashAttribute("successMessage", "Successfully created new post");
         return "redirect:/posts";
     }
+
 
 
     @GetMapping("/update/{id}")
@@ -92,8 +112,10 @@ public class PostController {
             return "error/404";
         }
 
+        // Build UpdatePostDto with all required fields
         UpdatePostDto postDto = UpdatePostDto.builder()
                 .id(post.getId())
+                .userProfileId(post.getUserProfile().getId()) // Add this line
                 .caption(post.getCaption())
                 .imageUrl(post.getImageUrl())
                 .build();
@@ -105,19 +127,49 @@ public class PostController {
     }
 
 
+
+    // @PutMapping("/update/{id}")
+    // public String updatePost(@PathVariable UUID id,
+    //                          @Valid @ModelAttribute UpdatePostDto postDto,
+    //                          RedirectAttributes redirectAttributes) {
+    //     postDto.setId(id);
+    //     Post updatedPost = postService.updatePost(postDto);
+    //     if (updatedPost == null) {
+    //         redirectAttributes.addFlashAttribute("errorMessage",
+    //                 "Post with ID " + id + " not found.");
+    //         return "redirect:/posts";
+    //     }
+    //     redirectAttributes.addFlashAttribute("successMessage",
+    //             "Successfully updated post with ID " + id);
+    //     return "redirect:/posts";
+    // }
+
+
     @PutMapping("/update/{id}")
-    public String updatePost(@PathVariable UUID id,
-                             @Valid @ModelAttribute UpdatePostDto postDto,
-                             RedirectAttributes redirectAttributes) {
+    public String updatePost(
+            @PathVariable UUID id,
+            @Valid @ModelAttribute("postDto") UpdatePostDto postDto,
+            BindingResult bindingResult,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("userProfiles", userProfileService.getAllUserProfile());
+            model.addAttribute("isEdit", true);
+            return "posts/form";
+        }
+
+        // Ensure ID is set correctly
         postDto.setId(id);
         Post updatedPost = postService.updatePost(postDto);
+        
         if (updatedPost == null) {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Post with ID " + id + " not found.");
-            return "redirect:/posts";
+        } else {
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Successfully updated post with ID " + id);
         }
-        redirectAttributes.addFlashAttribute("successMessage",
-                "Successfully updated post with ID " + id);
         return "redirect:/posts";
     }
 
