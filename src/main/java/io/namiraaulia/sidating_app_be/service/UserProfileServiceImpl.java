@@ -211,4 +211,33 @@ public class UserProfileServiceImpl implements UserProfileService {
                 .build();
     }
 
+
+    @Override
+    public List<ReadUserProfileDto> searchUserProfileByName(String searchQuery) {
+        List<UserProfile> userProfiles;
+        
+        // Jika search query kosong atau null, tampilkan semua
+        if (searchQuery == null || searchQuery.trim().isEmpty()) {
+            userProfiles = userProfileRepository.findByDeletedAtIsNull();
+        } else {
+            // Search dengan case insensitive dan contains
+            userProfiles = userProfileRepository.findByNameContainingIgnoreCaseAndDeletedAtIsNull(searchQuery.trim());
+        }
+        
+        return userProfiles.stream()
+                .map(this::convertToReadDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public Long countUserProfileByName(String searchQuery) {
+        if (searchQuery == null || searchQuery.trim().isEmpty()) {
+            return (long) userProfileRepository.findByDeletedAtIsNull().size();
+        } else {
+            return userProfileRepository.countByNameContainingIgnoreCaseAndDeletedAtIsNull(searchQuery.trim());
+        }
+    }
+
+
+
 }

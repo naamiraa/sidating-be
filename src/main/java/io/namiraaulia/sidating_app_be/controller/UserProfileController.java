@@ -40,11 +40,40 @@ public class UserProfileController {
 
 
     
-    // UserProfileController - Update method getAllProfile
+    // // UserProfileController - Update method getAllProfile
+    // @GetMapping
+    // public String getAllProfile(Model model) {
+    //     List<ReadUserProfileDto> userProfilesList = userProfileService.getAllUserProfileDto();
+    //     model.addAttribute("userProfiles", userProfilesList);
+    //     return "profile/view-all";
+    // }
+
+
     @GetMapping
-    public String getAllProfile(Model model) {
-        List<ReadUserProfileDto> userProfilesList = userProfileService.getAllUserProfileDto();
+    public String getAllProfile(
+            @RequestParam(required = false) String search, 
+            Model model) {
+        
+        List<ReadUserProfileDto> userProfilesList;
+        Long totalCount;
+        
+        // Handle search
+        if (search != null && !search.trim().isEmpty()) {
+            userProfilesList = userProfileService.searchUserProfileByName(search);
+            totalCount = userProfileService.countUserProfileByName(search);
+            model.addAttribute("searchQuery", search.trim());
+            model.addAttribute("searchResultCount", totalCount);
+            model.addAttribute("isSearchResult", true);
+        } else {
+            // Default: tampilkan semua
+            userProfilesList = userProfileService.getAllUserProfileDto();
+            totalCount = (long) userProfilesList.size();
+            model.addAttribute("isSearchResult", false);
+        }
+        
         model.addAttribute("userProfiles", userProfilesList);
+        model.addAttribute("totalCount", totalCount);
+        
         return "profile/view-all";
     }
 

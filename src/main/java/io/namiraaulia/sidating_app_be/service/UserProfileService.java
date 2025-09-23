@@ -38,4 +38,9 @@ public interface UserProfileService {
     String getAgeGroup(Integer age);
 
 
+    // New search methods
+    List<ReadUserProfileDto> searchUserProfileByName(String searchQuery);
+    Long countUserProfileByName(String searchQuery);
+
+
 }
