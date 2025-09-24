@@ -56,5 +56,5 @@ public class UpdateUserDto {
     private String interests;
 
     @NotNull(message = "Active status is required")
-    private Boolean isActive;
+    private boolean active;
 }

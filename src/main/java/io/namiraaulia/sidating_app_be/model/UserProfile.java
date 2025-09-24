@@ -10,7 +10,6 @@ import java.util.UUID;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
-import java.util.UUID;
 import java.util.List;
 
 
@@ -74,7 +73,7 @@ public class UserProfile {
 
 
     @Column(name = "is_active")
-    private Boolean isActive;
+    private boolean isActive;
 
 
     @OneToMany (mappedBy= "userProfile", cascade = CascadeType.ALL, fetch = FetchType.LAZY)

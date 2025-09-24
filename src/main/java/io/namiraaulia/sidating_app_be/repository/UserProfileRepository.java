@@ -14,7 +14,6 @@ public interface UserProfileRepository extends JpaRepository<UserProfile, UUID> 
     // New search methods using Derived Query
     List<UserProfile> findByNameContainingIgnoreCaseAndDeletedAtIsNull(String name);
     
-    // Alternative search methods (optional, bisa pilih salah satu)
     List<UserProfile> findByNameContainingIgnoreCase(String name);
     List<UserProfile> findByNameContaining(String name);
     

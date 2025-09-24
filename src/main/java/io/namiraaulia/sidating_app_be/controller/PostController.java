@@ -44,7 +44,7 @@ public class PostController {
         model.addAttribute("userProfiles", userProfileService.getAllUserProfile()); 
         model.addAttribute("selectedUser", userId);
         model.addAttribute("selectedSort", sort);
-        
+
         return "posts/view-all";
     }
 
@@ -75,19 +75,6 @@ public class PostController {
         return "posts/form";
     }
 
-
-    // @PostMapping("/create")
-    // public String createPost(@Valid @ModelAttribute("postDto") CreatePostDto postDto,
-    //                          RedirectAttributes redirectAttributes) {
-    //     Post newPost = postService.createPost(postDto);
-    //     if (newPost == null) {
-    //         redirectAttributes.addFlashAttribute("errorMessage", "Failed to create new post");
-    //         return "redirect:/posts";
-    //     }
-    //     redirectAttributes.addFlashAttribute("successMessage", "Successfully created new post");
-    //     return "redirect:/posts";
-    // }
-
     @PostMapping("/create")
     public String createPost(
             @Valid @ModelAttribute("postDto") CreatePostDto postDto,
@@ -107,7 +94,6 @@ public class PostController {
     }
 
 
-
     @GetMapping("/update/{id}")
     public String updatePostForm(@PathVariable UUID id, Model model) {
         Post post = postService.getPost(id);
@@ -119,7 +105,7 @@ public class PostController {
 
         UpdatePostDto postDto = UpdatePostDto.builder()
                 .id(post.getId())
-                .userProfileId(post.getUserProfile().getId()) 
+                .userProfileId(post.getUserProfile().getId())
                 .caption(post.getCaption())
                 .imageUrl(post.getImageUrl())
                 .build();
@@ -127,27 +113,9 @@ public class PostController {
         model.addAttribute("postDto", postDto);
         model.addAttribute("userProfiles", userProfileService.getAllUserProfile());
         model.addAttribute("isEdit", true);
+        model.addAttribute("postId", id.toString()); // ⬅ fix disini
         return "posts/form";
     }
-
-
-
-    // @PutMapping("/update/{id}")
-    // public String updatePost(@PathVariable UUID id,
-    //                          @Valid @ModelAttribute UpdatePostDto postDto,
-    //                          RedirectAttributes redirectAttributes) {
-    //     postDto.setId(id);
-    //     Post updatedPost = postService.updatePost(postDto);
-    //     if (updatedPost == null) {
-    //         redirectAttributes.addFlashAttribute("errorMessage",
-    //                 "Post with ID " + id + " not found.");
-    //         return "redirect:/posts";
-    //     }
-    //     redirectAttributes.addFlashAttribute("successMessage",
-    //             "Successfully updated post with ID " + id);
-    //     return "redirect:/posts";
-    // }
-
 
     @PutMapping("/update/{id}")
     public String updatePost(

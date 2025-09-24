@@ -48,23 +48,6 @@ public class PostServiceImpl implements PostService {
 
 
 
-    // @Override
-    // public List<Post> getAllPost(UUID userId, String sort) {
-    //     List<Post> posts;
-    //     if (userId != null) {
-    //         posts = postRepository.findAllByUserProfileId(userId);
-    //     } else {
-    //         posts = postRepository.findAll();
-    //     }
-
-    //     posts.sort((p1, p2) -> {
-    //         if ("asc".equalsIgnoreCase(sort)) return p1.getCreatedAt().compareTo(p2.getCreatedAt());
-    //         else return p2.getCreatedAt().compareTo(p1.getCreatedAt());
-    //     });
-
-    //     return posts;
-    // }
-
     @Override
     public List<Post> getAllPost(UUID userId, String sort) {
         List<Post> filteredPosts;
@@ -91,18 +74,6 @@ public class PostServiceImpl implements PostService {
     }
 
 
-    // @Override
-    // public Post updatePost(UpdatePostDto dto) {
-    //     Post post = postRepository.findById(dto.getId()).orElse(null);
-    //     if (post == null) return null;
-
-    //     post.setCaption(dto.getCaption());
-    //     if (dto.getImageUrl() != null) post.setImageUrl(dto.getImageUrl());
-    //     post.setUpdatedAt(LocalDateTime.now());
-
-    //     return postRepository.save(post);
-    // }
-
 
     @Override
     public Post updatePost(UpdatePostDto dto) {
@@ -124,17 +95,6 @@ public class PostServiceImpl implements PostService {
 
         return postRepository.save(post);
     }
-
-
-
-    // @Override
-    // public Post deletePost(UUID id) {
-    //     Post post = postRepository.findById(id).orElse(null);
-    //     if (post == null) return null;
-
-    //     postRepository.delete(post);
-    //     return post;
-    // }
 
 
     @Override
@@ -166,6 +126,7 @@ public class PostServiceImpl implements PostService {
     }
 
 
+
     @Override
     public List<ReadPostDto> getAllPostDto(UUID userId, String sort) {
         List<Post> posts = getAllPost(userId, sort); 
@@ -174,12 +135,14 @@ public class PostServiceImpl implements PostService {
                 .collect(Collectors.toList());
     }
 
+
     @Override
     public ReadPostDto getPostDto(UUID id) {
         Post post = getPost(id); 
         if (post == null) return null;
         return convertToReadDto(post);
     }
+
 
     @Override
     public String calculateTimeAgo(LocalDateTime createdAt) {
@@ -210,6 +173,7 @@ public class PostServiceImpl implements PostService {
         }
     }
 
+    
     private ReadPostDto convertToReadDto(Post post) {
         String timeAgo = calculateTimeAgo(post.getCreatedAt());
         

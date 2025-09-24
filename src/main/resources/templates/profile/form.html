@@ -78,12 +78,6 @@
         <textarea th:field="*{bio}" rows="3"></textarea>
         <div th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}" class="error"></div>
 
-        <div class="checkbox-container">
-            <input type="checkbox" th:field="*{isActive}" id="isActive"/>
-            <label for="isActive">Active Profile</label>
-        </div>
-        <div th:if="${#fields.hasErrors('isActive')}" th:errors="*{isActive}" class="error"></div>
-
         <button type="submit">Save</button>
     </form>
 

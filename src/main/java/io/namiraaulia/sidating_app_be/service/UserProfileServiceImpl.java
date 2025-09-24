@@ -3,7 +3,6 @@ package io.namiraaulia.sidating_app_be.service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -56,21 +55,6 @@ public class UserProfileServiceImpl implements UserProfileService {
     }
 
 
-    // @Override
-    // public UserProfile updateUserProfile(UserProfile updatedUserProfile) {
-    //     for (int i = 0; i < userProfileDB.size(); i++) {
-    //         if (userProfileDB.get(i).getId().equals(updatedUserProfile.getId())) {
-    //             updatedUserProfile.setId(updatedUserProfile.getId());
-    //             updatedUserProfile.setCreatedAt(userProfileDB.get(i).getCreatedAt());
-    //             updatedUserProfile.setUpdatedAt(LocalDateTime.now());
-    //             userProfileDB.set(i, updatedUserProfile);
-    //             return updatedUserProfile;
-    //         }
-    //     }
-    //     return null;
-    // }
-
-
     @Override
     public UserProfile updateUserProfile(UpdateUserDto updateUserDto) {
         UserProfile userProfile = userProfileRepository.findById(updateUserDto.getId()).orElse(null);
@@ -89,21 +73,12 @@ public class UserProfileServiceImpl implements UserProfileService {
             .email(updateUserDto.getEmail())
             .phoneNumber(updateUserDto.getPhoneNumber())
             .interests (updateUserDto.getInterests())
-            .isActive(updateUserDto.getIsActive())
+            .isActive(updateUserDto.isActive())
             .build();
         return userProfileRepository.save(userProfile);
     }
 
 
-    // @Override
-    // public UserProfile deleteProfile(UUID id) {
-    //     UserProfile userProfile = userProfileRepository.findById(id).orElse(null);
-      
-    //     if (userProfile == null) return null;
-        
-    //     userProfileRepository.delete(userProfile);
-    //     return userProfile;
-    // }
 
     @Override
     public UserProfile deleteProfile(UUID id) {
@@ -120,11 +95,13 @@ public class UserProfileServiceImpl implements UserProfileService {
     @Override
     public int getRandomMatchScore(UUID userId1, UUID userId2) {
         if (userId1 == null || userId2 == null) return -1;
+        if (userId1.equals(userId2)) return -1;
 
         UserProfile user1 = getUserProfile(userId1);
         UserProfile user2 = getUserProfile(userId2);
 
         if (user1 == null || user2 == null) return -1;
+        
 
         Random random = new Random();
         if (user1.getGender().equalsIgnoreCase(user2.getGender())) {
@@ -207,7 +184,7 @@ public class UserProfileServiceImpl implements UserProfileService {
                 .interests(userProfile.getInterests())
                 .createdAt(userProfile.getCreatedAt())
                 .updatedAt(userProfile.getUpdatedAt())
-                .isActive(userProfile.getIsActive())
+                // .isActive(userProfile.getIsActive())
                 .build();
     }
 
@@ -237,7 +214,5 @@ public class UserProfileServiceImpl implements UserProfileService {
             return userProfileRepository.countByNameContainingIgnoreCaseAndDeletedAtIsNull(searchQuery.trim());
         }
     }
-
-
 
 }

@@ -31,24 +31,6 @@ public class UserProfileController {
     @Autowired
     private UserProfileService userProfileService;
 
-    // @GetMapping
-    // public String getAllProfile(Model model) {
-    //     List<UserProfile> userProfilesList = userProfileService.getAllUserProfile();
-    //     model.addAttribute("userProfiles", userProfilesList);
-    //     return "profile/view-all";
-    // }
-
-
-    
-    // // UserProfileController - Update method getAllProfile
-    // @GetMapping
-    // public String getAllProfile(Model model) {
-    //     List<ReadUserProfileDto> userProfilesList = userProfileService.getAllUserProfileDto();
-    //     model.addAttribute("userProfiles", userProfilesList);
-    //     return "profile/view-all";
-    // }
-
-
     @GetMapping
     public String getAllProfile(
             @RequestParam(required = false) String search, 
@@ -65,7 +47,6 @@ public class UserProfileController {
             model.addAttribute("searchResultCount", totalCount);
             model.addAttribute("isSearchResult", true);
         } else {
-            // Default: tampilkan semua
             userProfilesList = userProfileService.getAllUserProfileDto();
             totalCount = (long) userProfilesList.size();
             model.addAttribute("isSearchResult", false);
@@ -94,21 +75,10 @@ public class UserProfileController {
     }
 
 
-    // @GetMapping("/create")
-    // public String formProfile(Model model) {
-    //     CreateUserDto createUserDto = CreateUserDto.builder()
-    //         .isActive(true) // Default value
-    //         .build();
-            
-    //     model.addAttribute("isEdit", false);
-    //     model.addAttribute("userProfile", createUserDto);
-    //     return "profile/form";
-    // }
-
     @GetMapping("/create")
     public String formProfile(Model model) {
         CreateUserDto createUserDto = CreateUserDto.builder()
-            .isActive(true) // Default value
+            .active(true) // Default value
             .build();
             
         model.addAttribute("isEdit", false);
@@ -117,14 +87,6 @@ public class UserProfileController {
     }
 
 
-    // @PostMapping("/create")
-    // public String createProfile(@Valid @ModelAttribute CreateUserDto createUserDto,
-    //                             RedirectAttributes redirectAttributes) {
-    //     UserProfile createdProfile = userProfileService.createUserProfile (createUserDto);
-    //     redirectAttributes.addFlashAttribute("successMessage",
-    //                 "Successfully create new profile with ID " + createdProfile.getId());
-    //     return "redirect:/profile";
-    // }
 
     @PostMapping("/create")
     public String createProfile(
@@ -134,7 +96,6 @@ public class UserProfileController {
             RedirectAttributes redirectAttributes) {
 
         if (bindingResult.hasErrors()) {
-            // Kembalikan ke form kalau ada error
             model.addAttribute("isEdit", false);
             return "profile/form";
         }
@@ -170,7 +131,7 @@ public class UserProfileController {
             .email(userProfile.getEmail())
             .phoneNumber(userProfile.getPhoneNumber())
             .interests(userProfile.getInterests())
-            .isActive(userProfile.getIsActive()) // Set default to true, or check what field name exists in UserProfile
+            .active(userProfile.isActive()) 
             .build();
 
         model.addAttribute("isEdit", true);
@@ -180,22 +141,6 @@ public class UserProfileController {
         return "profile/form";
     }
    
-    // @PutMapping("/update/{id}")
-    // public String updateProfile(@PathVariable UUID id,
-    //                             @Valid @ModelAttribute UpdateUserDto updateUserDto,
-    //                             RedirectAttributes redirectAttributes) {
-    //     UserProfile userProfile = userProfileService.updateUserProfile(updateUserDto);
-    //     if (userProfile == null) {
-    //         redirectAttributes.addFlashAttribute("errorMessage",
-    //                 "Profile with ID " + id + " not found.");
-    //     } else {
-    //         redirectAttributes.addFlashAttribute("successMessage",
-    //                 "Succesfully update profile with ID " + id);
-    //     }
-       
-    //     return "redirect:/profile";
-    // }
-
 
     @PutMapping("/update/{id}")
     public String updateProfile(
