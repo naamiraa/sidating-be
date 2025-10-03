@@ -28,6 +28,69 @@
         .alert { padding: 10px; border-radius: 4px; margin-bottom: 15px; }
         .alert-success { background: #d4edda; color: #155724; }
         .alert-error { background: #f8d7da; color: #721c24; }
+        
+        /* Search Styles */
+        .search-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #007bff;
+        }
+        .search-container h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .search-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .search-input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 5px rgba(0,123,255,0.3);
+        }
+        .search-results-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        .search-results-info p {
+            margin: 0;
+            margin-bottom: 5px;
+        }
+        .no-results {
+            color: #868585;
+            font-style: italic;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px dashed #dee2e6;
+            margin-top: 20px;
+        }
+        .empty-state h3 {
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+        .empty-state p {
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
     </style>
 </head>
 <body>
@@ -47,17 +110,45 @@
         <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
         <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
+        <!-- Search Bar -->
+        <div class="search-container">
+            <h3>Cari Profile</h3>
+            <form method="get" th:action="@{/profile}" class="search-form">
+                <input type="text" 
+                       name="search" 
+                       th:value="${searchQuery}" 
+                       placeholder="Masukkan nama pengguna..." 
+                       class="search-input">
+                <button type="submit" class="btn-primary">Cari</button>
+                <a th:href="@{/profile}" class="btn-warning">Reset</a>
+            </form>
+        </div>
+
+        <!-- Search Results Info -->
+        <div th:if="${isSearchResult}" class="search-results-info">
+            <div th:if="${searchResultCount > 0}">
+                <p><strong>Hasil pencarian untuk: "<span th:text="${searchQuery}"></span>"</strong> 
+                   (<span th:text="${searchResultCount}"></span> hasil ditemukan)</p>
+            </div>
+            <div th:if="${searchResultCount == 0}">
+                <p><strong>Hasil pencarian untuk: "<span th:text="${searchQuery}"></span>"</strong> 
+                   (0 hasil ditemukan)</p>
+                <p class="no-results">Tidak ada profile yang ditemukan dengan nama "<span th:text="${searchQuery}"></span>"</p>
+            </div>
+        </div>
+
         <a class="btn-primary" th:href="@{/profile/create}">Tambah Profile</a>
         <a class="btn-warning" th:href="@{/profile/match}">Match Score</a>
 
-
-        <table>
+        <table th:if="${userProfiles != null and !userProfiles.empty}">
             <thead>
             <tr>
                 <th>Nama</th>
                 <th>Nickname</th>
                 <th>Email</th>
                 <th>Lokasi</th>
+                <th>Age</th>
+                <th>Age Group</th>
                 <th>Aksi</th>
             </tr>
             </thead>
@@ -67,6 +158,12 @@
                 <td th:text="${profile.nickname}"></td>
                 <td th:text="${profile.email}"></td>
                 <td th:text="${profile.location}"></td>
+                <td>
+                    <span th:text="${profile.age != null ? profile.age + ' years' : 'N/A'}">Age</span>
+                </td>
+                <td>
+                    <span th:text="${profile.ageGroup}">Age Group</span>
+                </td>
                 <td>
                     <a class="btn-primary" th:href="@{'/profile/' + ${profile.id}}">Detail</a>
                     <a class="btn-warning" th:href="@{'/profile/update/' + ${profile.id}}">Edit</a>
@@ -78,6 +175,20 @@
             </tr>
             </tbody>
         </table>
+        
+        <!-- Empty state when no profiles found -->
+        <div th:if="${userProfiles == null or userProfiles.empty}" class="empty-state">
+            <div th:if="${isSearchResult}">
+                <h3>Tidak ada hasil ditemukan</h3>
+                <p>Tidak ada profile yang ditemukan dengan nama "<span th:text="${searchQuery}"></span>"</p>
+                <p>Coba dengan kata kunci yang berbeda atau <a th:href="@{/profile}">lihat semua profile</a></p>
+            </div>
+            <div th:if="${!isSearchResult}">
+                <h3>Belum ada profile</h3>
+                <p>Belum ada profile yang dibuat. Buat profile pertama untuk memulai!</p>
+                <a href="/profile/create" class="btn-primary">Buat Profile</a>
+            </div>
+        </div>
     </div>
 </body>
 </html>

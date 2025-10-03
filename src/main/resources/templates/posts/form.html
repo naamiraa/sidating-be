@@ -59,6 +59,12 @@
             resize: vertical;
         }
 
+        .error {
+            color: red;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
         button, a {
             padding: 9px 16px;
             border-radius: 6px;
@@ -98,28 +104,33 @@
 <div class="container">
     <h1 th:text="${isEdit} ? 'Edit Post' : 'Create New Post'"></h1>
 
-    <form th:action="@{${isEdit} ? '/posts/update/' + ${post.id} : '/posts/create'}"
-        th:object="${post}" method="post">
+    <form th:action="${isEdit} ? '/posts/update/' + ${postDto.id} : '/posts/create'"
+          th:object="${postDto}" method="post">
 
         <input type="hidden" name="_method" value="put" th:if="${isEdit}"/>
+        <input type="hidden" th:field="*{id}" th:if="${isEdit}"/>
 
         <div>
             <label>User</label>
-            <select th:field="*{userProfileId}" required>
+            <select th:field="*{userProfileId}">
+                <option value="">Choose User</option>
                 <option th:each="user : ${userProfiles}"
                         th:value="${user.id}"
                         th:text="${user.name}"></option>
             </select>
+            <div th:if="${#fields.hasErrors('userProfileId')}" th:errors="*{userProfileId}" class="error"></div>
         </div>
 
         <div>
             <label>Image URL</label>
-            <input type="text" th:field="*{imageUrl}" required>
+            <input type="text" th:field="*{imageUrl}">
+            <div th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}" class="error"></div>
         </div>
 
         <div>
             <label>Caption</label>
-            <textarea th:field="*{caption}" required></textarea>
+            <textarea th:field="*{caption}"></textarea>
+            <div th:if="${#fields.hasErrors('caption')}" th:errors="*{caption}" class="error"></div>
         </div>
 
         <div class="btn-group">
