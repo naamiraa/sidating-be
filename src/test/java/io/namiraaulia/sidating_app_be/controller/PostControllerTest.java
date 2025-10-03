@@ -1,5 +1,8 @@
 package io.namiraaulia.sidating_app_be.controller;
 
+import io.namiraaulia.sidating_app_be.dto.post.CreatePostDto;
+import io.namiraaulia.sidating_app_be.dto.post.ReadPostDto;
+import io.namiraaulia.sidating_app_be.dto.post.UpdatePostDto;
 import io.namiraaulia.sidating_app_be.model.Post;
 import io.namiraaulia.sidating_app_be.model.UserProfile;
 import io.namiraaulia.sidating_app_be.service.PostService;
@@ -10,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.jpa.mapping.JpaMetamodelMappingContext;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
@@ -37,6 +41,9 @@ class PostControllerTest {
     @MockBean
     private PostService postService;
 
+    @MockBean
+    private JpaMetamodelMappingContext jpaMetamodelMappingContext;
+
     private UUID existingUserId;
     private UUID existingPostId;
     private UUID fakeUserId = UUID.randomUUID();
@@ -61,11 +68,10 @@ class PostControllerTest {
                 .email("namira@example.com")
                 .phoneNumber("081234567890")
                 .interests("Technology, AI")
-                .createdAt(LocalDate.now())
-                .updatedAt(LocalDate.now())
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
                 .isActive(true)
                 .build();
-
 
         post = Post.builder()
                 .id(existingPostId)
@@ -75,19 +81,29 @@ class PostControllerTest {
                 .createdAt(LocalDateTime.now())
                 .build();
 
+        ReadPostDto postDto = ReadPostDto.builder()
+                .id(post.getId())
+                .caption(post.getCaption())
+                .imageUrl(post.getImageUrl())
+                .userProfileId(user.getId())
+                .build();
+
         List<UserProfile> profiles = List.of(user);
-        List<Post> posts = List.of(post);
+        List<ReadPostDto> posts = List.of(postDto);
+
+        // ✅ mock yang dipakai controller
+        when(postService.getAllPostDto(any(), anyString())).thenReturn(posts);
 
         when(userProfileService.getAllUserProfile()).thenReturn(profiles);
         when(userProfileService.getUserProfile(existingUserId)).thenReturn(user);
-        when(postService.getAllPost(any(), anyString())).thenReturn(posts);
         when(postService.getPost(any(UUID.class))).thenAnswer(invocation -> {
                 UUID id = invocation.getArgument(0);
                 if (id.equals(existingPostId)) return post;
                 return null;
         });
-        when(postService.createPost(any(Post.class))).thenReturn(post);
-        when(postService.updatePost(any(Post.class))).thenReturn(post);
+
+        when(postService.createPost(any(CreatePostDto.class))).thenReturn(post);
+        when(postService.updatePost(any(UpdatePostDto.class))).thenReturn(post);
         when(postService.deletePost(existingPostId)).thenReturn(post);
         when(postService.likePost(eq(existingPostId), eq(existingUserId))).thenReturn(post);
         when(postService.likePost(eq(existingPostId), eq(fakeUserId))).thenReturn(null);
@@ -135,7 +151,7 @@ class PostControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("posts/form"))
                 .andExpect(model().attribute("isEdit", false))
-                .andExpect(model().attributeExists("post"))
+                .andExpect(model().attributeExists("postDto"))
                 .andExpect(model().attributeExists("userProfiles"));
     }
 
@@ -144,7 +160,8 @@ class PostControllerTest {
     void testCreatePostSuccess() throws Exception {
         mockMvc.perform(post("/posts/create")
                         .param("userProfileId", existingUserId.toString())
-                        .param("caption", "New Post Caption"))
+                        .param("caption", "New Post Caption")
+                        .param("imageUrl", "http://example.com/test.jpg")) 
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/posts"));
     }
@@ -168,9 +185,10 @@ class PostControllerTest {
     void testCreatePostFail() throws Exception {
         mockMvc.perform(post("/posts/create")
                         .param("userProfileId", fakeUserId.toString())
-                        .param("caption", "Invalid Post"))
-                .andExpect(status().is3xxRedirection())      
-                .andExpect(redirectedUrl("/posts"));
+                        .param("caption", "Invalid Post")
+                        .param("imageUrl", "invalid image Url"))
+                .andExpect(status().isOk())      
+                .andExpect(view().name("posts/form"));
     }
 
 
@@ -180,9 +198,9 @@ class PostControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("posts/form"))
                 .andExpect(model().attribute("isEdit", true))
-                .andExpect(model().attributeExists("post"))
+                .andExpect(model().attributeExists("postDto"))
                 .andExpect(model().attributeExists("userProfiles"))
-                .andExpect(model().attribute("postId", existingPostId));
+                .andExpect(model().attribute("postId", existingPostId.toString()));
     }
 
 
@@ -201,7 +219,8 @@ class PostControllerTest {
     void testUpdatePostSuccess() throws Exception {
         mockMvc.perform(put("/posts/update/" + existingPostId)
                         .param("userProfileId", existingUserId.toString())
-                        .param("caption", "Updated Post"))
+                        .param("caption", "Updated Post")
+                        .param("imageUrl", "http://example.com/updated.jpg"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/posts"));
     }
@@ -210,9 +229,10 @@ class PostControllerTest {
     void testUpdatePostFail() throws Exception {
         mockMvc.perform(put("/posts/update/" + existingPostId)
                         .param("userProfileId", fakeUserId.toString())
-                        .param("caption", "Does not exist"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/posts"));
+                        .param("caption", "Does not exist")
+                        .param("imageUrl", "Doesn't exist"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("posts/form"));
     }
 
 

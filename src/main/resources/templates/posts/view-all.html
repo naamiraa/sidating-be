@@ -53,11 +53,14 @@
             display: inline-block;
             font-size: 14px;
             transition: 0.2s;
+            border: none;
+            cursor: pointer;
         }
         .btn-primary { background: #007bff; color: white; }
         .btn-warning { background: #ffc107; color: #212529; }
-        .btn-danger { background: #dc3545; color: white; border: none; cursor: pointer; }
-        .btn:hover { opacity: 0.9; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
 
         /* Filter form */
         form.filter-form {
@@ -95,8 +98,18 @@
             font-size: 14px;
             color: #666;
             margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
         .post-header b { color: #333; }
+        .post-time {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #495057;
+        }
         .post-card img {
             width: 100%;
             border-radius: 8px;
@@ -106,6 +119,27 @@
             font-size: 15px;
             color: #444;
             margin-bottom: 15px;
+        }
+        .post-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+        .like-info {
+            font-size: 14px;
+            color: #495057;
+        }
+        .like-count {
+            font-weight: bold;
+            color: #e91e63;
+        }
+        .liked-users {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 2px;
         }
     </style>
 </head>
@@ -135,35 +169,61 @@
                 <option value="">-- All Users --</option>
                 <option th:each="user : ${userProfiles}"
                         th:value="${user.id}"
-                        th:text="${user.name}"></option>
+                        th:text="${user.name}"
+                        th:selected="${selectedUser != null and selectedUser.equals(user.id)}"></option>
             </select>
 
             <label for="sort">Order:</label>
             <select name="sort" id="sort">
-                <option value="desc">Newest First</option>
-                <option value="asc">Oldest First</option>
+                <option value="desc" th:selected="${selectedSort == 'desc'}">Newest First</option>
+                <option value="asc" th:selected="${selectedSort == 'asc'}">Oldest First</option>
             </select>
 
-            <button type="submit" class="btn btn-primary">Apply</button>
+            <button type="submit" class="btn btn-primary">Apply Filter</button>
+            <a th:href="@{/posts}" class="btn btn-warning">Reset</a>
         </form>
 
         <a class="btn btn-primary" th:href="@{/posts/create}">+ Create New Post</a>
 
-        <!-- Daftar post -->
+        <!-- Posts Display using ReadPostDto -->
         <div th:each="post : ${posts}" class="post-card">
             <div class="post-header">
-                <b th:text="${post.userProfile.name}"></b> •
-                <span th:text="${#temporals.format(post.createdAt, 'dd-MM-yyyy HH:mm')}"></span>
+                <div>
+                    <b th:text="${post.userProfileName}">User Name</b>
+                </div>
+                <div class="post-time" th:text="${post.timeAgo}">Time ago</div>
             </div>
             <img th:src="${post.imageUrl}" alt="Post Image">
-            <p th:text="${post.caption}"></p>
+            <p th:text="${post.caption}">Caption</p>
 
-            <a class="btn btn-primary" th:href="@{'/posts/' + ${post.id}}">Detail</a>
-            <a class="btn btn-warning" th:href="@{'/posts/update/' + ${post.id}}">Edit</a>
-            <form th:action="@{'/posts/delete/' + ${post.id}}" method="post" style="display:inline;">
-                <input type="hidden" name="_method" value="delete">
-                <button type="submit" class="btn btn-danger">Delete</button>
-            </form>
+            <div class="post-footer">
+                <div class="like-info">
+                    <div>
+                        <span class="like-count">
+                            ❤️ <span th:text="${post.likeCount}">0</span>
+                        </span>
+                        <span th:text="${post.likeCount == 1 ? ' like' : ' likes'}"> likes</span>
+                    </div>
+                    <div th:if="${post.likeCount > 0}" class="liked-users">
+                        <span th:text="'Liked by: ' + ${#strings.listJoin(post.likes, ', ')}">Liked by users</span>
+                    </div>
+                </div>
+                
+                <div>
+                    <a class="btn btn-primary" th:href="@{'/posts/' + ${post.id}}">Detail</a>
+                    <a class="btn btn-warning" th:href="@{'/posts/update/' + ${post.id}}">Edit</a>
+                    <form th:action="@{'/posts/delete/' + ${post.id}}" method="post" style="display:inline;">
+                        <input type="hidden" name="_method" value="delete">
+                        <button type="submit" class="btn btn-danger" 
+                                onclick="return confirm('Are you sure you want to delete this post?')">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${posts == null or posts.empty}" style="text-align: center; color: #666; margin-top: 40px;">
+            <h3>No posts found</h3>
+            <p>Be the first to create a post!</p>
         </div>
     </div>
 </body>
