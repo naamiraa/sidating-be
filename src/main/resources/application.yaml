@@ -1,0 +1,14 @@
+spring:
+    application:
+        name: sidating-app-be
+    mvc:
+        hiddenmethod:
+            filter:
+                enabled: true
+
+    profiles:
+        active: 'dev'
+
+    jpa:
+        hibernate:
+            ddl-auto: create-drop
