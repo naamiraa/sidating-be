@@ -1,6 +1,6 @@
 package io.namiraaulia.sidating_app_be.restservice;
 
-// import io.namiraaulia.sidating_app_be.restdto.request.post.*;
+import io.namiraaulia.sidating_app_be.restdto.request.post.*;
 import io.namiraaulia.sidating_app_be.restdto.response.post.PostResponseDTO;
 
 import java.util.List;
@@ -16,13 +16,13 @@ public interface PostRestService {
 
     List<PostResponseDTO> getPostByUserIdAndDate(UUID userId, String dateString);
 
-    // PostResponseDTO getPostById(UUID id);
+    PostResponseDTO getPostById(UUID id);
 
-    // PostResponseDTO createPost(CreatePostRequestDTO createPostRequestDTO);
+    PostResponseDTO createPost(CreatePostRequestDTO createPostRequestDTO);
 
-    // PostResponseDTO updatePost(UpdatePostRequestDTO updatePostRequestDTO);
+    PostResponseDTO updatePost(UpdatePostRequestDTO updatePostRequestDTO);
 
-    // void deletePost(DeletePostRequestDTO deletePostRequestDTO);
+    void deletePost(DeletePostRequestDTO deletePostRequestDTO);
 
-    // void likePost(LikePostRequestDTO likePostRequestDTO);
+    PostResponseDTO likePost(LikePostRequestDTO likePostRequestDTO);
 }

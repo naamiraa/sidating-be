@@ -16,7 +16,12 @@ import org.springframework.stereotype.Service;
 
 import io.namiraaulia.sidating_app_be.model.Post;
 import io.namiraaulia.sidating_app_be.repository.PostRepository;
+import io.namiraaulia.sidating_app_be.restdto.request.post.CreatePostRequestDTO;
+import io.namiraaulia.sidating_app_be.restdto.request.post.DeletePostRequestDTO;
+import io.namiraaulia.sidating_app_be.restdto.request.post.LikePostRequestDTO;
+import io.namiraaulia.sidating_app_be.restdto.request.post.UpdatePostRequestDTO;
 import io.namiraaulia.sidating_app_be.restdto.response.post.*;
+import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class PostRestServiceImpl implements PostRestService {
@@ -30,7 +35,10 @@ public class PostRestServiceImpl implements PostRestService {
     @Override
     public List<PostResponseDTO> getAllPosts() {
         List<Post> posts = postRepository.findAll();
+    
+        // Filter soft delete
         return posts.stream()
+                .filter(post -> post.getDeletedAt() == null)
                 .map(this::mapToPostResponseDTO)
                 .collect(Collectors.toList());
     }
@@ -39,6 +47,7 @@ public class PostRestServiceImpl implements PostRestService {
     public List<PostResponseDTO> getPostByUserId(UUID userId) {
         List<Post> posts = postRepository.findByUserProfileId(userId);
         return posts.stream()
+                .filter(post -> post.getDeletedAt() == null)
                 .map(this::mapToPostResponseDTO)
                 .collect(Collectors.toList());
     }
@@ -51,6 +60,7 @@ public class PostRestServiceImpl implements PostRestService {
 
         List<Post> posts = postRepository.findByCreatedAtBetween(startOfDay, endOfDay);
         return posts.stream()
+                .filter(post -> post.getDeletedAt() == null) 
                 .map(this::mapToPostResponseDTO)
                 .collect(Collectors.toList());
     }
@@ -63,9 +73,109 @@ public class PostRestServiceImpl implements PostRestService {
 
         List<Post> posts = postRepository.findByUserProfileIdAndCreatedAtBetween(userId, startOfDay, endOfDay);
         return posts.stream()
+                .filter(post -> post.getDeletedAt() == null) 
                 .map(this::mapToPostResponseDTO)
                 .collect(Collectors.toList());
     }
+
+
+    @Override
+    public PostResponseDTO getPostById(UUID id) {
+        Post post = postRepository.findById(id).orElse(null);
+        if (post == null) {
+            return null;
+        }
+        return mapToPostResponseDTO(post);
+    }
+
+    
+    @Override
+    public PostResponseDTO createPost(CreatePostRequestDTO dto) {
+        var userProfile = userProfileRepository.findById(dto.getUserProfileId()).orElse(null);
+        if (userProfile == null) {
+            return null; 
+        }
+
+        Post post = Post.builder()
+                .id(UUID.randomUUID())
+                .userProfile(userProfile)
+                .userProfileId(dto.getUserProfileId())
+                .imageUrl(dto.getImageUrl())
+                .caption(dto.getCaption())
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        Post savedPost = postRepository.save(post);
+        return mapToPostResponseDTO(savedPost);
+    }
+
+
+    @Override
+    public PostResponseDTO updatePost(UpdatePostRequestDTO dto) {
+        var post = postRepository.findById(dto.getId()).orElse(null);
+        if (post == null) {
+            return null;
+        }
+
+        if (dto.getUserProfileId() != null) {
+            var userProfile = userProfileRepository.findById(dto.getUserProfileId()).orElse(null);
+            if (userProfile != null) {
+                post.setUserProfile(userProfile);
+                post.setUserProfileId(dto.getUserProfileId());
+            }
+        }
+
+        if (dto.getImageUrl() != null && !dto.getImageUrl().isBlank()) {
+            post.setImageUrl(dto.getImageUrl());
+        }
+
+        if (dto.getCaption() != null && !dto.getCaption().isBlank()) {
+            post.setCaption(dto.getCaption());
+        }
+
+        post.setUpdatedAt(LocalDateTime.now());
+
+        Post updatedPost = postRepository.save(post);
+        return mapToPostResponseDTO(updatedPost);
+    }
+
+
+
+    @Override
+    public void deletePost(DeletePostRequestDTO deletePostRequestDTO) {
+        var post = postRepository.findById(deletePostRequestDTO.getId())
+                .orElseThrow(() -> new RuntimeException("Post with the given ID was not found."));
+
+        post.setDeletedAt(LocalDateTime.now());
+        postRepository.save(post);
+    }
+
+
+
+    @Override
+    public PostResponseDTO likePost(LikePostRequestDTO likePostRequestDTO) {
+        // Ambil post
+        Post post = postRepository.findById(likePostRequestDTO.getId())
+            .orElseThrow(() -> new EntityNotFoundException("Post not found"));
+
+        // Ambil user
+        UserProfile user = userProfileRepository.findById(likePostRequestDTO.getUserProfileId())
+            .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        // Cek apakah user sudah like sebelumnya
+        List<UserProfile> likes = post.getLikes();
+        if (likes.contains(user)) {
+            likes.remove(user); // unlike
+        } else {
+            likes.add(user); // like
+        }
+
+        Post savedPost = postRepository.save(post);
+        
+        // Return post yang sudah diupdate
+        return mapToPostResponseDTO(savedPost);
+    }
+
 
 
     private PostResponseDTO mapToPostResponseDTO(Post post) {

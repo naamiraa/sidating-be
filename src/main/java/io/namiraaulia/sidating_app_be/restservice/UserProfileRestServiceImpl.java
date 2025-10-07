@@ -48,9 +48,14 @@ public class UserProfileRestServiceImpl implements UserProfileRestService {
     public List<UserProfileResponseDTO> getAllUserProfile() {
         List<UserProfile> allUserProfiles = userProfileRepository.findAll();
 
+        // return allUserProfiles.stream()
+        //         .map(this::convertToUserProfileResponseDTO)
+        //         .collect(Collectors.toList());
+
         return allUserProfiles.stream()
-                .map(this::convertToUserProfileResponseDTO)
-                .collect(Collectors.toList());
+            .filter(profile -> profile.getDeletedAt() == null)
+            .map(this::convertToUserProfileResponseDTO)
+            .collect(Collectors.toList());
     }
 
     @Override
