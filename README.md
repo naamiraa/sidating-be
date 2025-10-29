@@ -50,7 +50,6 @@ referensi:
 4. Assertions digunakan untuk memvalidasi hasil respons dari server agar sesuai dengan yang diharapkan. Jika assertion gagal berarti test gagal (ada error di API atau sistem). Dengan kata lain, Assertions memastikan data dan status yang diterima dari server benar. 3 contoh assertion:
 - Response Assertion: memastikan teks tertentu muncul (atau tidak muncul) dalam respons. Contoh: Cek apakah respons mengandung "success": true, digunakan untuk memastikan API berhasil dijalankan.
 
-
 - JSON Assertion Id
     - Assert JSON path exists → $.data.id
     - Expected value = ${idPost}
@@ -77,11 +76,10 @@ referensi:
 
 
 6. Hasil
-- ![Git](src\main\resources\images\assertionresult.png)
-- ![Git](src\main\resources\images\graph.png)
-- ![Git](src\main\resources\images\resulttree.png)
-- ![Git](src\main\resources\images\summaryreport.png)
-
+- ![Git](src/main/resources/images/assertionresult.png)
+- ![Git](src/main/resources/images/graph.png)
+- ![Git](src/main/resources/images/resulttree.png)
+- ![Git](src/main/resources/images/summaryreport.png)
 
 Berdasarkan hasil Summary Report dan Graph Result, terlihat bahwa seluruh request yang dikirim oleh JMeter (baik Create Post, Get Post, maupun Update Post) memperoleh response code 200 dan 201, yang menandakan seluruh permintaan berhasil diproses oleh server tanpa error. Nilai waktu respons (response time) relatif rendah, berkisar antara 13 hingga 113 milidetik, menunjukkan performa sistem yang cukup efisien dalam menangani beban uji. Hal ini juga didukung oleh Graph Result yang stabil tanpa lonjakan waktu respons yang signifikan, sehingga dapat disimpulkan bahwa API masih mampu melayani permintaan dengan baik bahkan pada konfigurasi thread yang tinggi.
 
