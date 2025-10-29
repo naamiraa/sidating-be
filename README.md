@@ -110,7 +110,7 @@ Dari hasil pengujian menggunakan JMeter dan JConsole, dapat disimpulkan bahwa ap
 
 referensi:
 - https://www.testrail.com/blog/performance-testing-types/
-- https://www.geeksforgeeks.org/software-testingperformance-testing-software-testing/
+- https://www.geeksforgeeks.org/software-testing/performance-testing-software-testing/
 - https://www.guru99.com/performance-testing.html
 - https://docs.oracle.com/javase/8/docs/technotes/guides/management/jconsole.html
 
