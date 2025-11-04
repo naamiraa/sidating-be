@@ -93,7 +93,7 @@ public class UserProfileRestController {
 
         if (userProfile == null) {
             baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
-            baseResponseDTO.setMessage("User Profile Gagal Dibuat");
+            baseResponseDTO.setMessage("Username sudah digunakan. Silakan pilih username lain.");
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
         }
