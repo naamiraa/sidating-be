@@ -1,6 +1,5 @@
 package io.namiraaulia.sidating_app_be.security;
 
-// Import yang relevan dan diperbaiki
 import io.namiraaulia.sidating_app_be.security.jwt.JwtTokenFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -17,7 +16,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-// --- IMPORT BARU YANG DIBUTUHKAN ---
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;

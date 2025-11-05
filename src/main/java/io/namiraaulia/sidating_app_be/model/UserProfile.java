@@ -10,16 +10,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-// Import Hibernate (diperbaiki dan ditambahkan)
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
-import org.hibernate.annotations.SQLDelete; // <-- Import diperbaiki
-import org.hibernate.annotations.Where;     // <-- Import ditambahkan
+import org.hibernate.annotations.SQLDelete; 
+import org.hibernate.annotations.Where;   
 
-// Import Jackson (ditambahkan)
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-// Import Jakarta Persistence (lengkap)
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 

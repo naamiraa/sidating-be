@@ -5,13 +5,10 @@ import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cglib.core.Local;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -42,15 +39,10 @@ public class UserProfileRestServiceImpl implements UserProfileRestService {
     private JwtUtils jwtUtils;
 
 
-
-    // 2. Tambahkan method @PostConstruct ini
     @PostConstruct
     public void initializeDefaultUsers() {
         System.out.println("Checking and initializing default roles and users...");
 
-        // --- BUAT ROLES ---
-        // Cek dan buat role "Admin"
-        // 'if' TIDAK BOLEH nested, harus sejajar
         Role adminRole = roleRepository.findByRoleName("Admin").orElse(null);
         if (adminRole == null) {
             adminRole = new Role();
@@ -59,7 +51,6 @@ public class UserProfileRestServiceImpl implements UserProfileRestService {
             System.out.println("Created 'Admin' role.");
         }
 
-        // Cek dan buat role "User"
         Role userRole = roleRepository.findByRoleName("User").orElse(null);
         if (userRole == null) {
             userRole = new Role();
@@ -68,8 +59,7 @@ public class UserProfileRestServiceImpl implements UserProfileRestService {
             System.out.println("Created 'User' role.");
         }
 
-        // --- BUAT USERS ---
-        // Cek dan buat user "admin"
+        
         if (userProfileRepository.findByUsername("admin") == null) {
             UserProfile adminUser = new UserProfile();
             adminUser.setName("Admin");
@@ -79,7 +69,7 @@ public class UserProfileRestServiceImpl implements UserProfileRestService {
             adminUser.setPhoneNumber("0000000000");
             // Gunakan PasswordEncoder yang sudah di-autowired
             adminUser.setPassword(hashPassword("admin123"));
-            adminUser.setRole(adminRole); // Gunakan variabel 'adminRole'
+            adminUser.setRole(adminRole); 
             adminUser.setActive(true);
             userProfileRepository.save(adminUser);
             System.out.println("Created 'admin' user.");
@@ -94,7 +84,7 @@ public class UserProfileRestServiceImpl implements UserProfileRestService {
             defaultUser.setEmail("user@sidating.app");
             defaultUser.setPhoneNumber("0000000002");
             defaultUser.setPassword(hashPassword("user123"));
-            defaultUser.setRole(userRole); // Gunakan variabel 'userRole'
+            defaultUser.setRole(userRole);
             defaultUser.setActive(true);
             userProfileRepository.save(defaultUser);
             System.out.println("Created 'user' user.");
@@ -155,13 +145,6 @@ public class UserProfileRestServiceImpl implements UserProfileRestService {
 
     @Override
     public List<UserProfileResponseDTO> getAllUserProfile() {
-        // List<UserProfile> allUserProfiles = userProfileRepository.findAll();
-
-
-        // return allUserProfiles.stream()
-        //     .filter(profile -> profile.getDeletedAt() == null)
-        //     .map(this::convertToUserProfileResponseDTO)
-        //     .collect(Collectors.toList());
 
         UserProfile authUser = getAuthenticatedUser();
         if(!isAdmin(authUser)){
@@ -211,49 +194,6 @@ public class UserProfileRestServiceImpl implements UserProfileRestService {
         return convertToUserProfileResponseDTO(userProfile);
     }
 
-    // @Override
-    // public UserProfileResponseDTO updateUserProfile(UpdateUserProfileRequestDTO dto) {
-    //     UserProfile userProfile = userProfileRepository.findById(dto.getId()).orElse(null);
-
-    //     if (userProfile == null) return null;
-
-
-    //     UserProfile authUser = getAuthenticatedUser();
-    //     boolean isOwner = authUser.getId().equals(userProfile.getId());
-    //     if(!isOwner && !isAdmin(authUser)){
-    //         throw new SecurityException("You are not authorized to view this specific profile.");
-    //     }
-
-    //     // CEK DUPLIKAT USERNAME
-    //     UserProfile existingUser = userProfileRepository.findByUsername(dto.getUsername());
-    //     if (existingUser != null && !existingUser.getId().equals(userProfile.getId())) {
-    //         throw new RuntimeException("Username sudah digunakan oleh user lain!");
-    //     }
-
-    //     Role role = roleRepository.findByRoleName(dto.getRoleName())
-    //         .orElseThrow(() -> new RuntimeException("Role not found with name " + dto.getRoleName()));
-        
-    //     userProfile = userProfile.toBuilder()
-    //             .username(dto.getUsername()) // Ditambahkan dari DTO
-    //             .password(hashPassword(dto.getPassword()))
-    //             .role(role)
-    //             .name(dto.getName())
-    //             .nickname(dto.getNickname())
-    //             .birthdate(dto.getBirthdate())
-    //             .hobbies(convertListToString(dto.getHobbies()))
-    //             .gender(dto.getGender())
-    //             .location(dto.getLocation())
-    //             .bio(dto.getBio())
-    //             .email(dto.getEmail())
-    //             .phoneNumber(dto.getPhoneNumber())
-    //             .interests(convertListToString(dto.getInterests()))
-    //             .isActive(dto.isActive())
-    //             .updatedAt(LocalDateTime.now())
-    //             .build();
-
-    //     return convertToUserProfileResponseDTO(userProfileRepository.save(userProfile));
-    // }
-
 
 
     @Override
@@ -275,7 +215,7 @@ public class UserProfileRestServiceImpl implements UserProfileRestService {
         // Cek duplikasi username (kecuali dirinya sendiri)
         UserProfile existingUser = userProfileRepository.findByUsername(dto.getUsername());
         if (existingUser != null && !existingUser.getId().equals(userProfile.getId())) {
-            throw new RuntimeException("Username sudah digunakan oleh user lain!");
+            throw new RuntimeException("Username sudah digunakan. Silakan pilih username lain!");
         }
 
         Role role = roleRepository.findByRoleName(dto.getRoleName())
@@ -381,14 +321,14 @@ public class UserProfileRestServiceImpl implements UserProfileRestService {
 
     //p07
     private UserProfile getAuthenticatedUser() {
-        // 1. Mengambil username dari token JWT
+        // ambil username dari token JWT
         String currentUsername = jwtUtils.getCurrentUsername();
         UserProfile authUser = userProfileRepository.findByUsername(currentUsername);
         if(authUser == null) {
             throw new UsernameNotFoundException("Authenticated user not found.");
         }
         
-        // 3. Kembalikan user yang ditemukan
+        // return user yang ditemukan
         return authUser;
     }
 

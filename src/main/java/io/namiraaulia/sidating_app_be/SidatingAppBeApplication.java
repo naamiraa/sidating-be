@@ -96,10 +96,10 @@ public class SidatingAppBeApplication {
                 UserProfile randomUser = allUsers.get(random.nextInt(allUsers.size()));
 
                 Post post = Post.builder()
-                        .id(UUID.randomUUID())
+                        // .id(UUID.randomUUID())
                         .userProfile(randomUser)
                         .userProfileId(randomUser.getId())
-                        .imageUrl(faker.internet().avatar())
+                        .imageUrl("https://picsum.photos/400/400?random=" + i)
                         .caption(faker.lorem().sentence())
                         .createdAt(LocalDateTime.now().minusDays(random.nextInt(30)))
                         .updatedAt(LocalDateTime.now())
