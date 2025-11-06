@@ -374,7 +374,7 @@ class UserProfileRestServiceImplTest {
         when(jwtUtils.getCurrentUsername()).thenReturn(mockUsername);
         when(userProfileRepository.findByUsername(mockUsername)).thenReturn(mockUser);
         when(userProfileRepository.findByUsername("testuser")).thenReturn(mockUser);
-        when(roleRepository.findByRoleName("User")).thenReturn(Optional.of(userRole));
+        // when(roleRepository.findByRoleName("User")).thenReturn(Optional.of(userRole));
         when(userProfileRepository.save(any(UserProfile.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
@@ -403,7 +403,7 @@ class UserProfileRestServiceImplTest {
         when(jwtUtils.getCurrentUsername()).thenReturn(mockAdminUsername);
         when(userProfileRepository.findByUsername(mockAdminUsername)).thenReturn(mockAdmin);
         when(userProfileRepository.findByUsername("testuser")).thenReturn(mockUser);
-        when(roleRepository.findByRoleName("User")).thenReturn(Optional.of(userRole));
+        // when(roleRepository.findByRoleName("User")).thenReturn(Optional.of(userRole));
         when(userProfileRepository.save(any(UserProfile.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
@@ -432,7 +432,7 @@ class UserProfileRestServiceImplTest {
         when(jwtUtils.getCurrentUsername()).thenReturn(mockUsername);
         when(userProfileRepository.findByUsername(mockUsername)).thenReturn(mockUser);
         when(userProfileRepository.findByUsername("testuser")).thenReturn(mockUser);
-        when(roleRepository.findByRoleName("User")).thenReturn(Optional.of(userRole));
+        // when(roleRepository.findByRoleName("User")).thenReturn(Optional.of(userRole));
         when(passwordEncoder.encode("newpassword")).thenReturn("newHashedPassword");
         when(userProfileRepository.save(any(UserProfile.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -515,29 +515,7 @@ class UserProfileRestServiceImplTest {
             () -> userProfileService.updateUserProfile(dto));
     }
 
-    @Test
-    void updateUserProfile_shouldThrowExceptionWhenRoleNotFound() {
-        // Given
-        UpdateUserProfileRequestDTO dto = new UpdateUserProfileRequestDTO();
-        dto.setId(testUserId);
-        dto.setUsername("testuser");
-        // dto.setRoleName("InvalidRole");
-        dto.setName("Test User");
-        dto.setNickname("testuser");
-        dto.setEmail("test@example.com");
-        dto.setPhoneNumber("08123456789");
-        dto.setActive(true);
-
-        when(userProfileRepository.findById(testUserId)).thenReturn(Optional.of(mockUser));
-        when(jwtUtils.getCurrentUsername()).thenReturn(mockUsername);
-        when(userProfileRepository.findByUsername(mockUsername)).thenReturn(mockUser);
-        when(userProfileRepository.findByUsername("testuser")).thenReturn(mockUser);
-        when(roleRepository.findByRoleName("InvalidRole")).thenReturn(Optional.empty());
-
-        // When & Then
-        assertThrows(RuntimeException.class, 
-            () -> userProfileService.updateUserProfile(dto));
-    }
+   
 
     // ==================== DELETE USER PROFILE ====================
 
