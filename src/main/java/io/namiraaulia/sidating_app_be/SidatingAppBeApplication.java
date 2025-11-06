@@ -3,13 +3,13 @@ package io.namiraaulia.sidating_app_be;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.boot.CommandLineRunner;
 
 import com.github.javafaker.Faker;
 import com.github.javafaker.Name;
 
-// --- IMPORT DTO, REPO, DAN MODEL BARU ---
 import io.namiraaulia.sidating_app_be.restdto.request.userprofile.AddUserProfileRequestDTO;
 import io.namiraaulia.sidating_app_be.model.Role;
 import io.namiraaulia.sidating_app_be.model.Post;
@@ -22,7 +22,6 @@ import io.namiraaulia.sidating_app_be.restservice.UserProfileRestService;
 import java.util.Locale;
 import java.time.ZoneId;
 import java.util.List;
-import java.util.UUID;
 import java.time.LocalDateTime;
 import java.util.Random;
 
@@ -33,6 +32,7 @@ public class SidatingAppBeApplication {
         SpringApplication.run(SidatingAppBeApplication.class, args);
     }
 
+    @Profile("!test")
     @Bean
     public CommandLineRunner createDummyData(
             UserProfileRestService userProfileService,

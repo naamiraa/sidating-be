@@ -218,12 +218,12 @@ public class UserProfileRestServiceImpl implements UserProfileRestService {
             throw new RuntimeException("Username sudah digunakan. Silakan pilih username lain!");
         }
 
-        Role role = roleRepository.findByRoleName(dto.getRoleName())
-                .orElseThrow(() -> new RuntimeException("Role not found with name " + dto.getRoleName()));
+        // Role role = roleRepository.findByRoleName(dto.getRoleName())
+        //         .orElseThrow(() -> new RuntimeException("Role not found with name " + dto.getRoleName()));
 
         UserProfile.UserProfileBuilder builder = userProfile.toBuilder()
                 .username(dto.getUsername())
-                .role(role)
+                // .role(role)
                 .name(dto.getName())
                 .nickname(dto.getNickname())
                 .birthdate(dto.getBirthdate())

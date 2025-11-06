@@ -27,8 +27,8 @@ public class UpdateUserProfileRequestDTO {
     @Size(min = 8, message = "Password must be at least 8 characters long")
     private String password;
 
-    @NotNull(message = "Role ID is required")
-    private String roleName;
+    // @NotNull(message = "Role ID is required")
+    // private String roleName;
 
     @NotBlank(message = "Name is required")
     private String name;
