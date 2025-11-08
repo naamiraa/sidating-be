@@ -22,7 +22,7 @@ public interface PostRestService {
 
     PostResponseDTO updatePost(UpdatePostRequestDTO updatePostRequestDTO);
 
-    void deletePost(DeletePostRequestDTO deletePostRequestDTO);
-
     PostResponseDTO likePost(LikePostRequestDTO likePostRequestDTO);
+
+    void deletePost(UUID postId);
 }

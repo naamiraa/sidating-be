@@ -1,13 +1,13 @@
 package io.namiraaulia.sidating_app_be.restcontroller;
 
 import io.namiraaulia.sidating_app_be.restdto.request.post.CreatePostRequestDTO;
-import io.namiraaulia.sidating_app_be.restdto.request.post.DeletePostRequestDTO;
 import io.namiraaulia.sidating_app_be.restdto.request.post.LikePostRequestDTO;
 import io.namiraaulia.sidating_app_be.restdto.request.post.UpdatePostRequestDTO;
 import io.namiraaulia.sidating_app_be.restdto.response.BaseResponseDTO;
 import io.namiraaulia.sidating_app_be.restdto.response.post.*;
 
 import io.namiraaulia.sidating_app_be.restservice.PostRestService;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -20,6 +20,7 @@ import java.util.Random;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
 
 
 @RestController
@@ -149,55 +150,53 @@ public class PostRestController {
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
         }
 
-        // Update post
+        try {
         PostResponseDTO updatedPost = postRestService.updatePost(updatePostRequestDTO);
 
-        // Kalau post ga ditemukan
-        if (updatedPost == null) {
-            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
-            baseResponseDTO.setMessage("Failed to update post: Post with the given ID was not found.");
-            baseResponseDTO.setTimestamp(new Date());
-            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
-        }
-
-        // Kalau berhasil
         baseResponseDTO.setStatus(HttpStatus.OK.value());
         baseResponseDTO.setMessage("Post updated successfully.");
         baseResponseDTO.setData(updatedPost);
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+
+        } catch (EntityNotFoundException e) { 
+        baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+        baseResponseDTO.setMessage(e.getMessage()); 
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+
+        } catch (SecurityException e) { 
+        baseResponseDTO.setStatus(HttpStatus.FORBIDDEN.value()); 
+        baseResponseDTO.setMessage(e.getMessage()); 
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.FORBIDDEN);    }
     }
 
-    @DeleteMapping(DELETE_POST)
-    public ResponseEntity<BaseResponseDTO<Void>> deletePost(
-            @Valid @RequestBody DeletePostRequestDTO deletePostRequestDTO,
-            BindingResult bindingResult) {
 
+    @DeleteMapping(DELETE_POST + "/{id}") 
+    public ResponseEntity<BaseResponseDTO<Void>> deletePost(@PathVariable("id") UUID postId) {
+        
         var baseResponseDTO = new BaseResponseDTO<Void>();
 
-        // Validasi field kosong
-        if (bindingResult.hasFieldErrors()) {
-            StringBuilder errorMessages = new StringBuilder();
-            bindingResult.getFieldErrors().forEach(err -> errorMessages.append(err.getDefaultMessage()).append("; "));
-
-            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
-            baseResponseDTO.setMessage(errorMessages.toString());
-            baseResponseDTO.setTimestamp(new Date());
-            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
-        }
-
         try {
-            postRestService.deletePost(deletePostRequestDTO);
+            postRestService.deletePost(postId); 
+            
             baseResponseDTO.setStatus(HttpStatus.OK.value());
             baseResponseDTO.setMessage("Post deleted successfully (soft delete).");
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
 
-        } catch (RuntimeException e) {
+        } catch (EntityNotFoundException e) { 
             baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
             baseResponseDTO.setMessage(e.getMessage());
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+
+        } catch (SecurityException e) { 
+            baseResponseDTO.setStatus(HttpStatus.FORBIDDEN.value());
+            baseResponseDTO.setMessage(e.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.FORBIDDEN);
         }
     }
 
@@ -226,7 +225,7 @@ public class PostRestController {
             
             baseResponseDTO.setStatus(HttpStatus.OK.value());
             baseResponseDTO.setMessage("Post liked/unliked successfully.");
-            baseResponseDTO.setData(updatedPost); // Kirim data post yang sudah diupdate
+            baseResponseDTO.setData(updatedPost); 
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
             

@@ -16,6 +16,13 @@ import java.util.UUID;
 
 public class UserProfileResponseDTO {
     private UUID id;
+
+    // P07
+    private String username;
+    private String roleName;
+    // ---
+
+
     private String name;
     private String nickname;
     private LocalDate birthdate;

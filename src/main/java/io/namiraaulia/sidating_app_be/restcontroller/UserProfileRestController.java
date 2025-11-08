@@ -6,6 +6,7 @@ import io.namiraaulia.sidating_app_be.restdto.request.userprofile.UpdateUserProf
 import io.namiraaulia.sidating_app_be.restdto.response.userprofile.UserProfileResponseDTO;
 
 import io.namiraaulia.sidating_app_be.restservice.UserProfileRestService;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -69,7 +72,7 @@ public class UserProfileRestController {
     }
 
     @PostMapping(CREATE_USER_PROFILE)
-    public ResponseEntity<BaseResponseDTO<UserProfileResponseDTO>> createUserProfile(
+        public ResponseEntity<BaseResponseDTO<UserProfileResponseDTO>> createUserProfile(
             @Valid @RequestBody AddUserProfileRequestDTO addUserProfileRequestDTO,
             BindingResult bindingResult) {
 
@@ -88,22 +91,35 @@ public class UserProfileRestController {
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
         }
 
-
-        UserProfileResponseDTO userProfile = userProfileRestService.createUserProfile(addUserProfileRequestDTO);
-
-        if (userProfile == null) {
-            baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
-            baseResponseDTO.setMessage("User Profile Gagal Dibuat");
+        try {
+            UserProfileResponseDTO userProfile = userProfileRestService.createUserProfile(addUserProfileRequestDTO);
+            
+            baseResponseDTO.setStatus(HttpStatus.CREATED.value());
+            baseResponseDTO.setData(userProfile);
+            baseResponseDTO.setMessage("Data User Profile Berhasil Dibuat");
             baseResponseDTO.setTimestamp(new Date());
-            return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
 
-        baseResponseDTO.setStatus(HttpStatus.CREATED.value());
-        baseResponseDTO.setData(userProfile);
-        baseResponseDTO.setMessage("Data User Profile Berhasil Dibuat");
-        baseResponseDTO.setTimestamp(new Date());
-        return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
+        } catch (ResponseStatusException e) { 
+            baseResponseDTO.setStatus(e.getStatusCode().value());
+            baseResponseDTO.setMessage(e.getReason()); 
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, e.getStatusCode());
+        
+        } catch (EntityNotFoundException e) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setMessage(e.getMessage()); 
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+
+        } catch (RuntimeException e) { 
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value()); 
+            baseResponseDTO.setMessage(e.getMessage()); 
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
     }
+
 
     @PutMapping(UPDATE_USER_PROFILE)
     public ResponseEntity<BaseResponseDTO<UserProfileResponseDTO>> updateUserProfile(
@@ -145,7 +161,7 @@ public class UserProfileRestController {
 
         } catch (Exception ex) {
             baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
-            baseResponseDTO.setMessage("Terjadi kesalahan pada server: " + ex.getMessage());
+            baseResponseDTO.setMessage(ex.getMessage());
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
         }

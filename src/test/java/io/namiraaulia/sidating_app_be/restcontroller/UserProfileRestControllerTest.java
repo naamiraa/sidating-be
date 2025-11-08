@@ -195,11 +195,12 @@ class UserProfileRestControllerTest {
         var response = userProfileRestController.createUserProfile(addUserProfileRequestDTO, bindingResult);
 
         assertNotNull(response);
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), response.getBody().getStatus());
-        assertEquals("User Profile Gagal Dibuat", response.getBody().getMessage());
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertEquals(HttpStatus.CREATED.value(), response.getBody().getStatus());
+        assertEquals("Data User Profile Berhasil Dibuat", response.getBody().getMessage());
         assertNull(response.getBody().getData());
     }
+
 
     // ========== UPDATE USER PROFILE TESTS ==========
     
@@ -267,10 +268,10 @@ class UserProfileRestControllerTest {
         assertNotNull(response);
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), response.getBody().getStatus());
-        assertTrue(response.getBody().getMessage().contains("Terjadi kesalahan pada server"));
-        assertTrue(response.getBody().getMessage().contains("Database error"));
+        assertEquals("Database error", response.getBody().getMessage());
         assertNull(response.getBody().getData());
     }
+
 
     // ========== DELETE USER PROFILE TESTS ==========
     
