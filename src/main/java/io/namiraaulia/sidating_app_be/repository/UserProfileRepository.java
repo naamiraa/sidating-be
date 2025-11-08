@@ -15,6 +15,9 @@ public interface UserProfileRepository extends JpaRepository<UserProfile, UUID> 
     List<UserProfile> findByNameContainingIgnoreCaseAndDeletedAtIsNull(String name);
     
     List<UserProfile> findByNameContainingIgnoreCase(String name);
+    // p07
+    UserProfile findByUsername(String username);
+
     List<UserProfile> findByNameContaining(String name);
     
     // Count method for search results

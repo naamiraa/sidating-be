@@ -17,7 +17,10 @@ import java.util.UUID;
 @Entity
 @Table(name = "posts")
 public class Post {
+    // @Id
+    // private UUID id;
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID) 
     private UUID id;
 
 

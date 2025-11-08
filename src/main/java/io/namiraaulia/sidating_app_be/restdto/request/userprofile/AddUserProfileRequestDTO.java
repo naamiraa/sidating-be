@@ -2,6 +2,7 @@ package io.namiraaulia.sidating_app_be.restdto.request.userprofile;
 
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -12,7 +13,23 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
+@Builder
 public class AddUserProfileRequestDTO {
+
+    // P07
+    @NotBlank(message = "Username is required")
+    @Size(min = 5, max = 50, message = "Username must be between 5 and 50 characters")
+    private String username;
+
+    @NotBlank(message = "Password is required")
+    @Size(min = 8, message = "Password must be at least 8 characters long")
+    private String password;
+
+    @NotNull(message = "Role ID is required")
+    private String roleName;
+
+    // ----
+
 
     @NotBlank(message = "Name is required")
     private String name;
