@@ -10,6 +10,7 @@ public class LikePostRequestDTO {
     @NotNull(message = "Post ID cannot be null")
     private UUID id;
 
-    @NotNull(message = "UserProfile ID is required")
+    // @NotNull(message = "UserProfile ID is required")
+    // private UUID userProfileId;
     private UUID userProfileId;
 }

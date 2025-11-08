@@ -17,11 +17,14 @@ import org.springframework.stereotype.Service;
 import io.namiraaulia.sidating_app_be.model.Post;
 import io.namiraaulia.sidating_app_be.repository.PostRepository;
 import io.namiraaulia.sidating_app_be.restdto.request.post.CreatePostRequestDTO;
-import io.namiraaulia.sidating_app_be.restdto.request.post.DeletePostRequestDTO;
 import io.namiraaulia.sidating_app_be.restdto.request.post.LikePostRequestDTO;
 import io.namiraaulia.sidating_app_be.restdto.request.post.UpdatePostRequestDTO;
 import io.namiraaulia.sidating_app_be.restdto.response.post.*;
 import jakarta.persistence.EntityNotFoundException;
+
+
+import io.namiraaulia.sidating_app_be.security.jwt.JwtUtils;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 @Service
 public class PostRestServiceImpl implements PostRestService {
@@ -31,6 +34,9 @@ public class PostRestServiceImpl implements PostRestService {
 
     @Autowired
     private UserProfileRepository userProfileRepository;
+
+    @Autowired
+    private JwtUtils jwtUtils;
 
     @Override
     public List<PostResponseDTO> getAllPosts() {
@@ -89,20 +95,21 @@ public class PostRestServiceImpl implements PostRestService {
     }
 
     
+
+
     @Override
     public PostResponseDTO createPost(CreatePostRequestDTO dto) {
-        var userProfile = userProfileRepository.findById(dto.getUserProfileId()).orElse(null);
-        if (userProfile == null) {
-            return null; 
-        }
+        // 1. Ambil user yang login
+        UserProfile userProfile = getAuthenticatedUser();
 
+        // 2. Buat post
         Post post = Post.builder()
-                .id(UUID.randomUUID())
+                // .id(UUID.randomUUID()) 
                 .userProfile(userProfile)
-                .userProfileId(dto.getUserProfileId())
+                .userProfileId(userProfile.getId())
                 .imageUrl(dto.getImageUrl())
                 .caption(dto.getCaption())
-                .createdAt(LocalDateTime.now())
+                // .createdAt(LocalDateTime.now()) 
                 .build();
 
         Post savedPost = postRepository.save(post);
@@ -110,30 +117,42 @@ public class PostRestServiceImpl implements PostRestService {
     }
 
 
+
     @Override
     public PostResponseDTO updatePost(UpdatePostRequestDTO dto) {
-        var post = postRepository.findById(dto.getId()).orElse(null);
-        if (post == null) {
-            return null;
+        Post post = postRepository.findById(dto.getId())
+                .orElseThrow(() -> new EntityNotFoundException("Post not found with id: " + dto.getId()));
+
+        UserProfile user = getAuthenticatedUser();
+
+        boolean isOwner = post.getUserProfile().getId().equals(user.getId());
+        boolean isAdmin = user.getRole().getRoleName().equalsIgnoreCase("Admin");
+
+        if (!isOwner && !isAdmin) {
+            throw new SecurityException("You are not authorized to edit this post.");
         }
 
-        if (dto.getUserProfileId() != null) {
-            var userProfile = userProfileRepository.findById(dto.getUserProfileId()).orElse(null);
-            if (userProfile != null) {
-                post.setUserProfile(userProfile);
-                post.setUserProfileId(dto.getUserProfileId());
+        // Cek apakah user adalah Admin DAN dia mengirim userProfileId
+        if (isAdmin && dto.getUserProfileId() != null) {
+            // Cek apakah ID pemilik baru berbeda dari ID pemilik lama
+            if (!dto.getUserProfileId().equals(post.getUserProfileId())) {
+                // Cari pemilik baru di database
+                UserProfile newOwner = userProfileRepository.findById(dto.getUserProfileId())
+                        .orElseThrow(() -> new EntityNotFoundException("New owner (UserProfile) not found with id: " + dto.getUserProfileId()));
+                
+                // Ganti pemilik post
+                post.setUserProfile(newOwner);
+                post.setUserProfileId(newOwner.getId());
             }
         }
+
 
         if (dto.getImageUrl() != null && !dto.getImageUrl().isBlank()) {
             post.setImageUrl(dto.getImageUrl());
         }
-
         if (dto.getCaption() != null && !dto.getCaption().isBlank()) {
             post.setCaption(dto.getCaption());
         }
-
-        post.setUpdatedAt(LocalDateTime.now());
 
         Post updatedPost = postRepository.save(post);
         return mapToPostResponseDTO(updatedPost);
@@ -141,28 +160,42 @@ public class PostRestServiceImpl implements PostRestService {
 
 
 
+    
     @Override
-    public void deletePost(DeletePostRequestDTO deletePostRequestDTO) {
-        var post = postRepository.findById(deletePostRequestDTO.getId())
-                .orElseThrow(() -> new RuntimeException("Post with the given ID was not found."));
+    public void deletePost(UUID postId) { 
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new EntityNotFoundException("Post not found with id: " + postId));
+
+        //ambil user yang login
+        UserProfile user = getAuthenticatedUser();
+
+        boolean isOwner = post.getUserProfile().getId().equals(user.getId());
+        boolean isAdmin = user.getRole().getRoleName().equalsIgnoreCase("Admin");
+
+        if (!isOwner && !isAdmin) {
+            throw new SecurityException("You are not authorized to delete this post.");
+        }
 
         post.setDeletedAt(LocalDateTime.now());
         postRepository.save(post);
     }
-
+    
 
 
     @Override
     public PostResponseDTO likePost(LikePostRequestDTO likePostRequestDTO) {
-        // Ambil post
         Post post = postRepository.findById(likePostRequestDTO.getId())
-            .orElseThrow(() -> new EntityNotFoundException("Post not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Post not found"));
 
-        // Ambil user
-        UserProfile user = userProfileRepository.findById(likePostRequestDTO.getUserProfileId())
-            .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        UserProfile user = getAuthenticatedUser(); 
+        
+        if (user.getRole().getRoleName().equals("Admin") && likePostRequestDTO.getUserProfileId() != null) {
+            // admin like pake nama user lain
+            user = userProfileRepository.findById(likePostRequestDTO.getUserProfileId())
+                .orElseThrow(() -> new EntityNotFoundException("User (from Admin) not found"));
+        }
 
-        // Cek apakah user sudah like sebelumnya
+
         List<UserProfile> likes = post.getLikes();
         if (likes.contains(user)) {
             likes.remove(user); // unlike
@@ -171,8 +204,6 @@ public class PostRestServiceImpl implements PostRestService {
         }
 
         Post savedPost = postRepository.save(post);
-        
-        // Return post yang sudah diupdate
         return mapToPostResponseDTO(savedPost);
     }
 
@@ -226,5 +257,20 @@ public class PostRestServiceImpl implements PostRestService {
                 .likeCount(likes.size())
                 .timeAgo(timeAgo)
                 .build();
+    }
+
+
+    /**
+     * Helper untuk ambil UserProfile dari user yang sedang login via JWT.
+     */
+    private UserProfile getAuthenticatedUser() {
+        // ambil username dari token JWT
+        String currentUsername = jwtUtils.getCurrentUsername();
+        UserProfile authUser = userProfileRepository.findByUsername(currentUsername);
+        if(authUser == null) {
+            throw new UsernameNotFoundException("Authenticated user not found.");
+        }
+        
+        return authUser;
     }
 }
