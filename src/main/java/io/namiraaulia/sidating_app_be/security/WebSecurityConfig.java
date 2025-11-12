@@ -22,11 +22,22 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.web.cors.CorsConfiguration;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.AccessDeniedException;
 import jakarta.servlet.ServletException;
 import java.io.IOException;
+
+
+import java.util.Arrays;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+
 
 @Configuration
 @EnableWebSecurity
@@ -49,21 +60,24 @@ public class WebSecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    // --- 1. KEAMANAN JWT UNTUK API (/api/**) ---
     @Bean
     @Order(1) 
     public SecurityFilterChain jwtFilterChain(HttpSecurity http) throws Exception {
         http
             .securityMatcher("/api/**") 
             .cors(Customizer.withDefaults())
-            .csrf(csrf -> csrf.disable()) 
+            // .csrf(csrf -> csrf.disable()) 
+            .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(request -> request
                 .requestMatchers("/api/auth/**").permitAll()
+                
                 .requestMatchers("/api/profile/create").permitAll()
                 .requestMatchers("/api/profile").hasAuthority("Admin")
                 .requestMatchers("/api/profile/delete/**").hasAuthority("Admin")
                 .requestMatchers("/api/profile/**").hasAnyAuthority("Admin", "User")
                 .requestMatchers("/api/posts/**").hasAnyAuthority("Admin", "User")
+
+                .requestMatchers("/api/replies/**").hasAnyAuthority("Admin", "User")
                 .anyRequest().authenticated()
             )
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -83,11 +97,11 @@ public class WebSecurityConfig {
         return http.build();
     }
 
-    // --- 2. KEAMANAN WEB (FORM LOGIN)---
     @Bean
     @Order(2) 
     public SecurityFilterChain webFilterChain(HttpSecurity http) throws Exception {
         http
+            .securityMatcher(new NegatedRequestMatcher(new AntPathRequestMatcher("/api/**")))
             .csrf(Customizer.withDefaults())
             .authorizeHttpRequests(request -> request
                 .requestMatchers(new AntPathRequestMatcher("/css/**")).permitAll()
@@ -95,12 +109,12 @@ public class WebSecurityConfig {
                 .requestMatchers(new AntPathRequestMatcher("/login")).permitAll()
                 .anyRequest().authenticated()
             )
-            .formLogin(form -> form // Konfigurasi form login
+            .formLogin(form -> form 
                 .loginPage("/login")
                 .permitAll()
                 .defaultSuccessUrl("/")
             )
-            .logout(logout -> logout // Konfigurasi logout
+            .logout(logout -> logout 
                 .logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
                 .logoutSuccessUrl("/login")
             )
@@ -112,6 +126,21 @@ public class WebSecurityConfig {
             );
 
         return http.build();
+    }
+
+    @Bean
+    CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        
+        configuration.setAllowedOrigins(Arrays.asList("*")); 
+        
+        configuration.setAllowedMethods(Arrays.asList("GET","POST", "PUT", "DELETE", "OPTIONS"));
+        
+        configuration.setAllowedHeaders(Arrays.asList("*")); 
+        
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration); 
+        return source;
     }
 
 }
