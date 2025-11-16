@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sidatingapp-2-ingress
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: traefik
+spec:
+  tls:
+    - hosts:
+        - 2306165931-sidating-be2.hafizmuh.site # <- Ubah sesuai nama domain kalian
+      secretName: be2-hafizmuh-site-tls
+  rules:
+    - host: 2306165931-sidating-be2.hafizmuh.site # <- Ubah sesuai nama domain kalian
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: sidatingapp-2-service
+                port:
+                  number: 80
