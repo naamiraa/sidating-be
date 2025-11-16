@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: springboot-container
-          image: hafizmuh/sidatingapp-2:REPLACE_ME_TAG
+          image: naaaamira/sidatingapp-be-2:REPLACE_ME_TAG
           ports:
             - containerPort: 8081
           env:
