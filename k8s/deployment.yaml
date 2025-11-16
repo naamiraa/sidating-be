@@ -24,12 +24,12 @@ spec:
                 configMapKeyRef:
                   name: sidatingapp-1-config
                   key: DATABASE_URL_PROD
-            - name: DATABASE_USERNAME
+            - name: PROD_USERNAME
               valueFrom:
                 configMapKeyRef:
                   name: sidatingapp-1-config
                   key: DATABASE_USERNAME
-            - name: DATABASE_PASSWORD
+            - name: PROD_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: sidatingapp-1-secret
