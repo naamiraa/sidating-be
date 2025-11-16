@@ -16,7 +16,8 @@ public class CorsConfig {
                 registry
                     .addMapping("/**")
                     .allowedOrigins(
-                        "http://localhost:5173"
+                        "http://localhost:5173",
+                        "https://2306165931-sidating-fe.hafizmuh.site"
                         )
                     .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                     .allowedHeaders("*")
