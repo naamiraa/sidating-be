@@ -1,68 +1,106 @@
 package io.namiraaulia.sidating_app_be.security.service;
 
-import io.namiraaulia.sidating_app_be.model.Role;
-import io.namiraaulia.sidating_app_be.model.UserProfile;
-import io.namiraaulia.sidating_app_be.repository.UserProfileRepository;
+import io.namiraaulia.sidating_app_be.restdto.external.UserProfileDTO;
+import io.namiraaulia.sidating_app_be.restservice.ExternalApiService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
-import java.util.UUID;
+import java.util.Collections;
+import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class UserDetailsServiceImplTest {
 
     @Mock
-    private UserProfileRepository userProfileRepository;
+    private ExternalApiService externalApiService;
 
     @InjectMocks
     private UserDetailsServiceImpl userDetailsService;
 
+    private UserProfileDTO testUser;
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
+
+        testUser = new UserProfileDTO();
+        testUser.setUsername("namira");
+        testUser.setRoleName("Admin");
     }
 
     @Test
     void testLoadUserByUsername_Success() {
-        // given
-        Role role = new Role();
-        role.setRoleName("ROLE_USER");
+        when(externalApiService.searchUserProfilesByName("namira"))
+                .thenReturn(List.of(testUser));
 
-        UserProfile mockUser = new UserProfile();
-        mockUser.setId(UUID.randomUUID());
-        mockUser.setUsername("testuser");
-        mockUser.setPassword("password123");
-        mockUser.setRole(role);
+        UserDetails userDetails = userDetailsService.loadUserByUsername("namira");
 
-        when(userProfileRepository.findByUsername("testuser")).thenReturn(mockUser);
-
-        // when
-        UserDetails userDetails = userDetailsService.loadUserByUsername("testuser");
-
-        // then
-        assertThat(userDetails).isNotNull();
-        assertThat(userDetails.getUsername()).isEqualTo("testuser");
-        assertThat(userDetails.getPassword()).isEqualTo("password123");
-        assertThat(userDetails.getAuthorities())
-                .extracting("authority")
-                .containsExactly("ROLE_USER");
+        assertNotNull(userDetails);
+        assertEquals("namira", userDetails.getUsername());
+        assertTrue(userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("Admin")));
     }
 
     @Test
-    void testLoadUserByUsername_WhenUserNotFound_ShouldThrowNullPointerException() {
-        // given
-        when(userProfileRepository.findByUsername("unknown")).thenReturn(null);
+    void testLoadUserByUsername_UserListEmpty_ThrowsException() {
+        when(externalApiService.searchUserProfilesByName("unknown"))
+                .thenReturn(Collections.emptyList());
 
-        // when & then
-        assertThrows(NullPointerException.class, () -> {
-            userDetailsService.loadUserByUsername("unknown");
-        });
+        UsernameNotFoundException exception = assertThrows(
+                UsernameNotFoundException.class,
+                () -> userDetailsService.loadUserByUsername("unknown")
+        );
+
+        assertTrue(exception.getMessage().contains("User unknown not found in BE-1 via search"));
+    }
+
+    @Test
+    void testLoadUserByUsername_UserListNull_ThrowsException() {
+        when(externalApiService.searchUserProfilesByName("ghost"))
+                .thenReturn(null);
+
+        UsernameNotFoundException exception = assertThrows(
+                UsernameNotFoundException.class,
+                () -> userDetailsService.loadUserByUsername("ghost")
+        );
+
+        assertTrue(exception.getMessage().contains("User ghost not found in BE-1 via search"));
+    }
+
+    @Test
+    void testLoadUserByUsername_UserNotFoundInFilter_ThrowsException() {
+        UserProfileDTO anotherUser = new UserProfileDTO();
+        anotherUser.setUsername("someoneelse");
+        anotherUser.setRoleName("User");
+
+        when(externalApiService.searchUserProfilesByName("namira"))
+                .thenReturn(List.of(anotherUser));
+
+        UsernameNotFoundException exception = assertThrows(
+                UsernameNotFoundException.class,
+                () -> userDetailsService.loadUserByUsername("namira")
+        );
+
+        assertTrue(exception.getMessage().contains("User namira not found in search results"));
+    }
+
+    @Test
+    void testLoadUserByUsername_NullRole_DefaultsToUser() {
+        testUser.setRoleName(null);
+
+        when(externalApiService.searchUserProfilesByName("namira"))
+                .thenReturn(List.of(testUser));
+
+        UserDetails userDetails = userDetailsService.loadUserByUsername("namira");
+
+        assertTrue(userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("User")));
     }
 }

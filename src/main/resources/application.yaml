@@ -1,3 +1,6 @@
+server:
+    port: 8081
+
 sidating-app-be:
     app:
         jwtSecret: "${JWT_SECRET_KEY}"
@@ -7,7 +10,7 @@ spring:
     main:
         allow-circular-references: true
     application:
-        name: sidating-app-be
+        name: sidating-app-be-2
     mvc:
         hiddenmethod:
             filter:
@@ -19,3 +22,6 @@ spring:
     jpa:
         hibernate:
             ddl-auto: create-drop
+
+external:
+    sidating-app-be-url: "http://localhost:8080"
