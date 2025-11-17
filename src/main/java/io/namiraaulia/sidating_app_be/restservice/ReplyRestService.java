@@ -61,14 +61,58 @@ public class ReplyRestService {
         return mapToResponseDTO(reply);
     }
 
+    // public ReplyResponseDTO createReply(CreateReplyRequestDTO requestDTO) {
+    //     UUID authenticatedUserId = getAuthenticatedUserId();
+
+    //     HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
+    //     String token = request.getHeader("Authorization").substring(7); // Hapus "Bearer "
+
+    //     String authenticatedUsername = jwtUtils.getUserNameFromJwtToken(token);
+    //     String authenticatedName = jwtUtils.getNameFromJwtToken(token); // Pastikan JwtUtils punya ini
+
+    //     PostDTO post = externalApiService.getPost(requestDTO.getPostId());
+    //     if (post == null) {
+    //         throw new RuntimeException("Post with id " + requestDTO.getPostId() + " not found");
+    //     }
+
+    //     Reply reply = Reply.builder()
+    //             .postId(requestDTO.getPostId())
+    //             .userProfileId(authenticatedUserId)      
+    //             .content(requestDTO.getContent())
+    //             .userProfileName(authenticatedName)   
+    //             .userProfileUsername(authenticatedUsername) 
+    //             .build();
+
+    //     // 5. Simpan dan kembalikan response
+    //     Reply savedReply = replyRepository.save(reply);
+    //     return mapToResponseDTO(savedReply);
+    // }
+
+
     public ReplyResponseDTO createReply(CreateReplyRequestDTO requestDTO) {
         UUID authenticatedUserId = getAuthenticatedUserId();
 
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
-        String token = request.getHeader("Authorization").substring(7); // Hapus "Bearer "
+        String token = request.getHeader("Authorization");
 
-        String authenticatedUsername = jwtUtils.getUserNameFromJwtToken(token);
-        String authenticatedName = jwtUtils.getNameFromJwtToken(token); // Pastikan JwtUtils punya ini
+        String authenticatedUsername = "Unknown";
+        String authenticatedName = "Unknown";
+
+        if (token != null && token.startsWith("Bearer ")) {
+            token = token.substring(7);
+            authenticatedUsername = jwtUtils.getUserNameFromJwtToken(token);
+            
+            try {
+                String nameInToken = jwtUtils.getNameFromJwtToken(token);
+                if (nameInToken != null) {
+                    authenticatedName = nameInToken;
+                } else {
+                    authenticatedName = authenticatedUsername;
+                }
+            } catch (Exception e) {
+                authenticatedName = authenticatedUsername; // Fallback
+            }
+        }
 
         PostDTO post = externalApiService.getPost(requestDTO.getPostId());
         if (post == null) {
@@ -83,7 +127,6 @@ public class ReplyRestService {
                 .userProfileUsername(authenticatedUsername) 
                 .build();
 
-        // 5. Simpan dan kembalikan response
         Reply savedReply = replyRepository.save(reply);
         return mapToResponseDTO(savedReply);
     }
