@@ -66,21 +66,59 @@ public class JwtUtils {
         return claims.get("role", String.class);
     }
  
-    public boolean validateJwtToken(String authToken){
-        try{
-            Jwts.parser().verifyWith(Keys.hmacShaKeyFor(jwtSecret.getBytes())).build().parse(authToken);
+    // public boolean validateJwtToken(String authToken){
+    //     try{
+    //         Jwts.parser().verifyWith(Keys.hmacShaKeyFor(jwtSecret.getBytes())).build().parse(authToken);
+    //         return true;
+    //     }catch(SignatureException e){
+    //         logger.error("Invalid JWT signature: {}", e.getMessage());
+    //     }catch(IllegalArgumentException e){
+    //         logger.error("JWT claims string is empty: {}", e.getMessage());
+    //     }catch(MalformedJwtException e){
+    //         logger.error("Invalid JWT token: {}", e.getMessage());
+    //     }catch(ExpiredJwtException e){
+    //         logger.error("JWT token is expired: {}", e.getMessage());
+    //     }catch(UnsupportedJwtException e){
+    //         logger.error("JWT token is unsupported: {}", e.getMessage());
+    //     }
+    //     return false;
+    // }
+
+
+    public boolean validateJwtToken(String authToken) {
+        try {
+            System.out.println(">>> SEDANG MEMVALIDASI TOKEN..."); 
+            System.out.println(">>> Secret Key (Local): " + jwtSecret); // Cek apakah key-nya benar
+
+            Jwts.parser()
+                .verifyWith(Keys.hmacShaKeyFor(jwtSecret.getBytes()))
+                .build()
+                .parse(authToken);
+                
+            System.out.println(">>> TOKEN VALID! (Signature Cocok) <<<");
             return true;
-        }catch(SignatureException e){
-            logger.error("Invalid JWT signature: {}", e.getMessage());
-        }catch(IllegalArgumentException e){
-            logger.error("JWT claims string is empty: {}", e.getMessage());
-        }catch(MalformedJwtException e){
-            logger.error("Invalid JWT token: {}", e.getMessage());
-        }catch(ExpiredJwtException e){
-            logger.error("JWT token is expired: {}", e.getMessage());
-        }catch(UnsupportedJwtException e){
-            logger.error("JWT token is unsupported: {}", e.getMessage());
+
+        } catch (SignatureException e) {
+            System.out.println(">>> ERROR: Signature SALAH! key Local & Server beda.");
+            System.out.println("Pesan: " + e.getMessage());
+        } catch (MalformedJwtException e) {
+            System.out.println(">>> ERROR: Format Token Rusak/Terpotong.");
+            System.out.println("Pesan: " + e.getMessage());
+        } catch (ExpiredJwtException e) {
+            System.out.println(">>> ERROR: Token Sudah Kadaluarsa.");
+            System.out.println("Pesan: " + e.getMessage());
+        } catch (UnsupportedJwtException e) {
+            System.out.println(">>> ERROR: Token Tidak Didukung.");
+            System.out.println("Pesan: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println(">>> ERROR: String Token Kosong.");
+            System.out.println("Pesan: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println(">>> ERROR LAINNYA (Cek Jam/Waktu): " + e.getClass().getName());
+            System.out.println("Pesan: " + e.getMessage());
+            e.printStackTrace();
         }
+        
         return false;
     }
  
