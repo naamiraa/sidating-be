@@ -39,57 +39,112 @@ public class UserProfileRestServiceImpl implements UserProfileRestService {
     private JwtUtils jwtUtils;
 
 
+    // @PostConstruct
+    // public void initializeDefaultUsers() {
+    //     System.out.println("Checking and initializing default roles and users...");
+
+    //     Role adminRole = roleRepository.findByRoleName("Admin").orElse(null);
+    //     if (adminRole == null) {
+    //         adminRole = new Role();
+    //         adminRole.setRoleName("Admin");
+    //         roleRepository.save(adminRole);
+    //         System.out.println("Created 'Admin' role.");
+    //     }
+
+    //     Role userRole = roleRepository.findByRoleName("User").orElse(null);
+    //     if (userRole == null) {
+    //         userRole = new Role();
+    //         userRole.setRoleName("User");
+    //         roleRepository.save(userRole);
+    //         System.out.println("Created 'User' role.");
+    //     }
+
+        
+    //     if (userProfileRepository.findByUsername("admin") == null) {
+    //         UserProfile adminUser = new UserProfile();
+    //         adminUser.setName("Admin");
+    //         adminUser.setUsername("admin");
+    //         adminUser.setNickname("Admin");
+    //         adminUser.setEmail("admin@sidating.app");
+    //         adminUser.setPhoneNumber("0000000000");
+    //         // Gunakan PasswordEncoder yang sudah di-autowired
+    //         adminUser.setPassword(hashPassword("admin123"));
+    //         adminUser.setRole(adminRole); 
+    //         adminUser.setActive(true);
+    //         userProfileRepository.save(adminUser);
+    //         System.out.println("Created 'admin' user.");
+    //     }
+
+    //     // Cek dan buat user "user"
+    //     if (userProfileRepository.findByUsername("user")==null) {
+    //         UserProfile defaultUser = new UserProfile();
+    //         defaultUser.setName("User");
+    //         defaultUser.setUsername("user");
+    //         defaultUser.setNickname("User");
+    //         defaultUser.setEmail("user@sidating.app");
+    //         defaultUser.setPhoneNumber("0000000002");
+    //         defaultUser.setPassword(hashPassword("user123"));
+    //         defaultUser.setRole(userRole);
+    //         defaultUser.setActive(true);
+    //         userProfileRepository.save(defaultUser);
+    //         System.out.println("Created 'user' user.");
+    //     }
+        
+    //     System.out.println("Default user initialization complete.");
+    // }
+
+
+
     @PostConstruct
     public void initializeDefaultUsers() {
         System.out.println("Checking and initializing default roles and users...");
 
-        Role adminRole = roleRepository.findByRoleName("Admin").orElse(null);
-        if (adminRole == null) {
-            adminRole = new Role();
-            adminRole.setRoleName("Admin");
-            roleRepository.save(adminRole);
-            System.out.println("Created 'Admin' role.");
-        }
+        Role adminRole = roleRepository.findByRoleName("Admin").orElseGet(() -> {
+            Role newRole = new Role();
+            newRole.setRoleName("Admin");
+            return roleRepository.save(newRole);
+        });
 
-        Role userRole = roleRepository.findByRoleName("User").orElse(null);
-        if (userRole == null) {
-            userRole = new Role();
-            userRole.setRoleName("User");
-            roleRepository.save(userRole);
-            System.out.println("Created 'User' role.");
-        }
+        Role userRole = roleRepository.findByRoleName("User").orElseGet(() -> {
+            Role newRole = new Role();
+            newRole.setRoleName("User");
+            return roleRepository.save(newRole);
+        });
 
-        
-        if (userProfileRepository.findByUsername("admin") == null) {
-            UserProfile adminUser = new UserProfile();
-            adminUser.setName("Admin");
+        UserProfile adminUser = userProfileRepository.findByUsername("admin");
+        if (adminUser == null) {
+            adminUser = new UserProfile();
             adminUser.setUsername("admin");
+            adminUser.setName("Admin");
             adminUser.setNickname("Admin");
             adminUser.setEmail("admin@sidating.app");
             adminUser.setPhoneNumber("0000000000");
-            // Gunakan PasswordEncoder yang sudah di-autowired
-            adminUser.setPassword(hashPassword("admin123"));
-            adminUser.setRole(adminRole); 
+            adminUser.setRole(adminRole);
             adminUser.setActive(true);
-            userProfileRepository.save(adminUser);
-            System.out.println("Created 'admin' user.");
         }
+   
+        String adminPass = "admin123";
+        adminUser.setPassword(hashPassword(adminPass));
+        userProfileRepository.save(adminUser);
+        System.out.println("!!! Admin User Updated/Created with password: " + adminPass); 
 
-        // Cek dan buat user "user"
-        if (userProfileRepository.findByUsername("user")==null) {
-            UserProfile defaultUser = new UserProfile();
-            defaultUser.setName("User");
+
+        UserProfile defaultUser = userProfileRepository.findByUsername("user");
+        if (defaultUser == null) {
+            defaultUser = new UserProfile();
             defaultUser.setUsername("user");
+            defaultUser.setName("User");
             defaultUser.setNickname("User");
             defaultUser.setEmail("user@sidating.app");
             defaultUser.setPhoneNumber("0000000002");
-            defaultUser.setPassword(hashPassword("user123"));
             defaultUser.setRole(userRole);
             defaultUser.setActive(true);
-            userProfileRepository.save(defaultUser);
-            System.out.println("Created 'user' user.");
         }
-        
+        // Selalu reset password user biasa juga
+        defaultUser.setPassword(hashPassword("user123"));
+        userProfileRepository.save(defaultUser);
+        System.out.println("User 'user' updated/created.");
+
         System.out.println("Default user initialization complete.");
     }
 
