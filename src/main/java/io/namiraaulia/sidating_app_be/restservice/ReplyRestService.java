@@ -134,12 +134,48 @@ public class ReplyRestService {
 
     private UUID getAuthenticatedUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        
-        if (authentication == null || !(authentication.getDetails() instanceof UUID)) {
-             throw new SecurityException("User not authenticated or User ID not found in token details.");
+
+        if (authentication != null) {
+            Object details = authentication.getDetails();
+            System.out.println(">>> DEBUG AUTH CHECK:");
+            System.out.println(">>> Principal: " + authentication.getPrincipal());
+            System.out.println(">>> Details Class: " + (details != null ? details.getClass().getName() : "NULL"));
+            System.out.println(">>> Details Value: " + details);
+        } else {
+            System.out.println(">>> DEBUG AUTH CHECK: Authentication object is NULL");
         }
-        
-        return (UUID) authentication.getDetails(); 
+
+        // Cek apakah ID ada di 'details' sebagai UUID 
+        if (authentication != null && authentication.getDetails() instanceof UUID) {
+            return (UUID) authentication.getDetails();
+        }
+
+        // Cek apakah ID ada di 'details' tapi berbentuk String 
+        if (authentication != null && authentication.getDetails() instanceof String) {
+            try {
+                return UUID.fromString((String) authentication.getDetails());
+            } catch (Exception e) {
+                System.out.println(">>> Plan 2 Gagal: Details bukan UUID string valid.");
+            }
+        }
+
+        // Ambil dari Token di Header (Jika Filter gagal inject)
+        try {
+             HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
+             String token = request.getHeader("Authorization");
+             
+             if (token != null && token.startsWith("Bearer ")) {
+                 String cleanToken = token.substring(7);
+                 // Ambil ID langsung dari token string
+                 String idFromToken = jwtUtils.getIdFromJwtToken(cleanToken);
+                 System.out.println(">>> PLAN 3 SUCCESS: Mengambil ID langsung dari token header: " + idFromToken);
+                 return UUID.fromString(idFromToken);
+             }
+        } catch (Exception e) {
+            System.out.println(">>> PLAN 3 ERROR: " + e.getMessage());
+        }
+
+        throw new SecurityException("User not authenticated or User ID not found in token details.");
     }
 
 
