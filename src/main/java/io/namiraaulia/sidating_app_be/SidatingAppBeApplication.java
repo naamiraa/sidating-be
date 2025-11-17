@@ -60,7 +60,7 @@ public class SidatingAppBeApplication {
 
             System.out.println("Generating 100 dummy UserProfiles...");
 
-            for (int i = 0; i < 100; i++) {
+            for (int i = 0; i < 10; i++) {
                 Name name = faker.name();
                 String username = name.username() + i; // unik
 
@@ -91,8 +91,8 @@ public class SidatingAppBeApplication {
             // --- GENERATE POSTS ---
             List<UserProfile> allUsers = userProfileRepository.findAll();
 
-            System.out.println("Generating 100 dummy Posts...");
-            for (int i = 0; i < 100; i++) {
+            System.out.println("Generating 10 dummy Posts...");
+            for (int i = 0; i < 10; i++) {
                 UserProfile randomUser = allUsers.get(random.nextInt(allUsers.size()));
 
                 Post post = Post.builder()
