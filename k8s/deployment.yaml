@@ -42,3 +42,8 @@ spec:
                 secretKeyRef:
                   name: sidatingapp-2-secret
                   key: JWT_SECRET_KEY
+            - name: CORS_ALLOWED_ORIGINS
+              valueFrom:
+                secretKeyRef:
+                  name: sidatingapp-2-secret
+                  key: CORS_ALLOWED_ORIGINS
